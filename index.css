@@ -1,0 +1,14 @@
+/* Custom styles */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+.bg-utility {
+  background-color: #00529B;
+}
+
+.text-brand-gray {
+  color: #6B7A90;
+}

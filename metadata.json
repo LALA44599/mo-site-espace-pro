@@ -1,0 +1,8 @@
+{
+  "name": "Secodi Industrial Parts Portal",
+  "description": "A professional industrial and technical parts distribution platform clone with AI-powered component assistance.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

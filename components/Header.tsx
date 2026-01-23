@@ -1,0 +1,456 @@
+
+import React, { useState, useRef, useEffect } from 'react';
+import { Search, User, Heart, ShoppingCart, ChevronDown, Menu, Wrench, Settings, ClipboardList, Droplet, Zap, Layers, Activity, Truck, Boxes, Plus, ArrowRight, FileText, Clock, CheckCircle2, AlertCircle, Zap as FlashIcon } from 'lucide-react';
+import LoginPopup from './LoginPopup';
+import WishlistPopup from './WishlistPopup';
+import CartOverviewPopup from './CartOverviewPopup';
+import { Product, CartItem } from '../types';
+
+interface HeaderProps {
+  isLoggedIn: boolean;
+  forceLoginOpen?: boolean;
+  onLoginSuccess: () => void;
+  onCloseLoginForce?: () => void;
+  onNavigateDashboard: () => void;
+  onNavigateHome: () => void;
+  onNavigateCheckout: () => void;
+  onNavigateBrands: () => void;
+  onNavigateServices: () => void;
+  onNavigateSupports: () => void;
+  onNavigatePumpDefinition: () => void;
+  onNavigateRepairRequest: () => void;
+  onNavigateCylinderRepairRequest: () => void;
+  onNavigateCatalog: () => void;
+  onNavigateContact: () => void;
+  onNavigateProductDetail: (id: string) => void;
+  onNavigateQuoteDetail: (id: string) => void;
+  onNavigateQuotesList: () => void;
+  onNavigateRegister: () => void;
+  onNavigateExplodedViews: () => void;
+  onNavigateBulkOrder: () => void;
+  wishlistItems: Product[];
+  onRemoveFromWishlist: (id: string) => void;
+  activeView: string;
+  onOpenForgotPassword: () => void;
+  cartItems: CartItem[];
+  onRemoveFromCart: (id: string) => void;
+}
+
+const Header: React.FC<HeaderProps> = ({
+  isLoggedIn,
+  forceLoginOpen,
+  onLoginSuccess,
+  onCloseLoginForce,
+  onNavigateDashboard,
+  onNavigateHome,
+  onNavigateCheckout,
+  onNavigateBrands,
+  onNavigateServices,
+  onNavigateSupports,
+  onNavigatePumpDefinition,
+  onNavigateRepairRequest,
+  onNavigateCylinderRepairRequest,
+  onNavigateCatalog,
+  onNavigateContact,
+  onNavigateProductDetail,
+  onNavigateQuoteDetail,
+  onNavigateQuotesList,
+  onNavigateRegister,
+  onNavigateExplodedViews,
+  onNavigateBulkOrder,
+  wishlistItems,
+  onRemoveFromWishlist,
+  activeView,
+  onOpenForgotPassword,
+  cartItems,
+  onRemoveFromCart
+}) => {
+  const [activePopup, setActivePopup] = useState<'login' | 'supports' | 'wishlist' | 'cart' | 'pieces' | 'quotes' | null>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const supportsRef = useRef<HTMLDivElement>(null);
+  const wishlistRef = useRef<HTMLDivElement>(null);
+  const cartRef = useRef<HTMLDivElement>(null);
+  const piecesRef = useRef<HTMLDivElement>(null);
+  const quotesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (forceLoginOpen && !isLoggedIn) {
+      setActivePopup('login');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [forceLoginOpen, isLoggedIn]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (activePopup === 'login' && accountRef.current && !accountRef.current.contains(target)) {
+        setActivePopup(null);
+        if (forceLoginOpen) onCloseLoginForce?.();
+      }
+      if (activePopup === 'supports' && supportsRef.current && !supportsRef.current.contains(target)) {
+        setActivePopup(null);
+      }
+      if (activePopup === 'wishlist' && wishlistRef.current && !wishlistRef.current.contains(target)) {
+        setActivePopup(null);
+      }
+      if (activePopup === 'cart' && cartRef.current && !cartRef.current.contains(target)) {
+        setActivePopup(null);
+      }
+      if (activePopup === 'pieces' && piecesRef.current && !piecesRef.current.contains(target)) {
+        setActivePopup(null);
+      }
+      if (activePopup === 'quotes' && quotesRef.current && !quotesRef.current.contains(target)) {
+        setActivePopup(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [activePopup, forceLoginOpen, onCloseLoginForce]);
+
+  const handleHeartClick = () => {
+    if (!isLoggedIn) {
+      setActivePopup('login');
+    } else {
+      setActivePopup(prev => prev === 'wishlist' ? null : 'wishlist');
+    }
+  };
+
+  const handleCartClick = () => {
+    setActivePopup(prev => prev === 'cart' ? null : 'cart');
+  };
+
+  const handleForgotPassword = () => {
+    setActivePopup(null);
+    onOpenForgotPassword();
+  };
+
+  const hydraulicCategories = [
+    { label: 'Pompes', icon: <Zap size={18} /> },
+    { label: 'Moteurs', icon: <Settings size={18} /> },
+    { label: 'Distributeurs', icon: <Layers size={18} /> },
+    { label: 'Vérins', icon: <Plus size={18} /> },
+    { label: 'Filtration', icon: <Droplet size={18} /> },
+    { label: 'Flexibles & Raccords', icon: <Boxes size={18} /> },
+  ];
+
+  const transmissionCategories = [
+    { label: 'Ponts & Réducteurs', icon: <Activity size={18} /> },
+    { label: 'Boîtes de vitesses', icon: <Truck size={18} /> },
+    { label: 'Boîtiers de transfert', icon: <Layers size={18} /> },
+    { label: 'Cardans & Arbres', icon: <Settings size={18} /> },
+    { label: 'Freins & Commandes', icon: <Plus size={18} /> },
+    { label: 'Pièces Reconditionnées', icon: <ArrowRight size={18} /> },
+  ];
+
+  const recentQuotes = [
+    { id: 'D2025-042', amount: '1 250,00', date: '02 Fév. 2025', status: 'VALIDE', statusColor: 'text-emerald-500' },
+    { id: 'QT-885421', amount: '4 450,50', date: '28 Jan. 2025', status: 'VALIDE', statusColor: 'text-emerald-500' },
+    { id: 'D2025-015', amount: '450,00', date: '20 Jan. 2025', status: 'EN ATTENTE', statusColor: 'text-amber-500' },
+  ];
+
+  return (
+    <header className="w-full flex flex-col relative font-sans z-[100]">
+      {/* Top Utility Bar */}
+      <div className="bg-brand-blue w-full h-10 border-b border-white/20">
+        <div className="max-w-7xl mx-auto px-4 h-full flex justify-end items-center space-x-4 text-brand-white text-[12px] font-medium">
+          <div className="cursor-pointer hover:text-brand-teal"><span>FR</span></div>
+          <div className="cursor-pointer hover:text-brand-teal"><span>EN</span></div>
+        </div>
+      </div>
+
+      {/* Main Header Bar */}
+      <div className="bg-brand-blue w-full py-5 relative z-[110]">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-10">
+          <div className="flex-shrink-0 cursor-pointer" onClick={onNavigateHome}>
+            <img src="/assets/logo-secodi-new.png" alt="Secodi" className="h-11 w-auto" />
+          </div>
+
+          <div className="flex-1 max-w-3xl bg-brand-white rounded-md h-12 flex items-center px-4 shadow-sm overflow-hidden">
+            <input
+              type="text"
+              placeholder="Recherche par produits, par marques, par références"
+              className="flex-1 outline-none text-[14px] text-brand-black placeholder-brand-gray/60"
+            />
+            <div className="text-brand-black p-2 cursor-pointer hover:text-brand-teal transition-colors"><Search size={22} /></div>
+          </div>
+
+          <div className="flex items-center space-x-5 text-brand-white">
+            <div ref={accountRef} className="flex items-center gap-3 cursor-pointer relative group" onClick={() => isLoggedIn ? onNavigateDashboard() : setActivePopup('login')}>
+              <div className="w-10 h-10 bg-brand-white rounded-full flex items-center justify-center text-brand-black shadow-sm group-hover:bg-brand-teal group-hover:text-white transition-colors">
+                <User size={20} />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[10px] opacity-80 leading-none">Compte</span>
+                <span className="text-[13px] font-bold leading-tight group-hover:text-brand-teal transition-colors">{isLoggedIn ? 'Mon espace' : 'Connexion'}</span>
+              </div>
+              {activePopup === 'login' && !isLoggedIn && (
+                <div className="z-[200] absolute top-[110%] right-0">
+                  <LoginPopup
+                    onClose={() => { setActivePopup(null); onCloseLoginForce?.(); }}
+                    onForgotPassword={handleForgotPassword}
+                    onLoginSuccess={() => { onLoginSuccess(); onCloseLoginForce?.(); }}
+                    onNavigateRegister={onNavigateRegister}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div ref={wishlistRef} className="relative cursor-pointer group" onClick={handleHeartClick}>
+              <div className={`w-10 h-10 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'wishlist' ? 'text-brand-red bg-brand-light-gray' : 'text-brand-black'}`}>
+                <Heart size={20} className={wishlistItems.length > 0 ? 'fill-brand-red text-brand-red' : ''} />
+              </div>
+              {wishlistItems.length > 0 && (
+                <div className="absolute -top-1 -right-1 bg-brand-red text-brand-white text-[10px] font-bold h-5 w-5 rounded-full flex items-center justify-center border-2 border-brand-blue">
+                  {wishlistItems.length}
+                </div>
+              )}
+              {activePopup === 'wishlist' && isLoggedIn && (
+                <div className="z-[200] absolute top-[110%] right-0">
+                  <WishlistPopup
+                    items={wishlistItems}
+                    onClose={() => setActivePopup(null)}
+                    onRemove={onRemoveFromWishlist}
+                    onProductClick={(id) => { onNavigateProductDetail(id); setActivePopup(null); }}
+                    isLoggedIn={isLoggedIn}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div ref={cartRef} className="relative cursor-pointer group" onClick={handleCartClick}>
+              <div className={`w-10 h-10 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'cart' ? 'bg-brand-teal text-white' : 'text-brand-black'}`}>
+                <ShoppingCart size={20} />
+              </div>
+              {cartItems.length > 0 && (
+                <div className="absolute -top-1 -right-1 bg-brand-teal text-brand-white text-[10px] font-bold h-5 w-5 rounded-full flex items-center justify-center border-2 border-brand-blue">
+                  {cartItems.reduce((acc, item) => acc + item.quantity, 0)}
+                </div>
+              )}
+
+              {activePopup === 'cart' && (
+                <div className="absolute top-[110%] right-0 z-[200]">
+                  <CartOverviewPopup
+                    onClose={() => setActivePopup(null)}
+                    onViewFullCart={onNavigateCheckout}
+                    onCheckout={onNavigateCheckout}
+                    items={cartItems}
+                    onRemoveItem={onRemoveFromCart}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Bar */}
+      <div className="bg-[#f2f5f8] border-b border-brand-light-gray w-full h-14 relative z-[100]">
+        <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+          <nav className="flex items-center h-full text-[14px] font-bold text-brand-black">
+            <div
+              ref={piecesRef}
+              className="h-full relative group"
+              onMouseEnter={() => setActivePopup('pieces')}
+              onMouseLeave={() => setActivePopup(null)}
+            >
+              <button
+                onClick={onNavigateCatalog}
+                className={`flex items-center gap-2 h-full pr-6 border-r border-brand-gray/20 transition-all hover:text-brand-teal ${activeView === 'catalog' || activePopup === 'pieces' ? 'text-brand-teal bg-white/50 px-4 -mx-4' : ''}`}
+              >
+                <Menu size={18} /><span>Pièces</span>
+              </button>
+
+              {activePopup === 'pieces' && (
+                <div className="absolute top-full left-[-16px] w-[900px] bg-white border border-brand-light-gray shadow-[0_20px_40px_rgba(0,0,0,0.1)] rounded-b-xl z-[200] animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="flex flex-col p-8">
+                    <div className="flex items-center justify-between mb-8 border-b border-brand-light-gray pb-4">
+                      <h3 className="text-xl font-black text-brand-black uppercase">Nos univers de pièces</h3>
+                      <button
+                        onClick={() => { onNavigateCatalog(); setActivePopup(null); }}
+                        className="text-[12px] font-black text-brand-blue flex items-center gap-1 hover:text-brand-teal transition-colors"
+                      >
+                        VOIR TOUT LE CATALOGUE <ArrowRight size={14} />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-12">
+                      <div>
+                        <div className="flex items-center gap-2 mb-6 text-brand-teal uppercase tracking-widest text-[13px] font-black">
+                          <Droplet size={18} /> Hydraulique
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          {hydraulicCategories.map((cat, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => { onNavigateCatalog(); setActivePopup(null); }}
+                              className="flex items-center gap-4 p-4 border border-brand-light-gray rounded-lg hover:border-brand-teal hover:shadow-md transition-all text-left bg-white group"
+                            >
+                              <div className="text-brand-gray group-hover:text-brand-teal transition-colors">
+                                {cat.icon}
+                              </div>
+                              <span className="text-[13px] font-bold text-brand-black">{cat.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex items-center gap-2 mb-6 text-brand-blue uppercase tracking-widest text-[13px] font-black">
+                          <Settings size={18} /> Transmission
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          {transmissionCategories.map((cat, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => { onNavigateCatalog(); setActivePopup(null); }}
+                              className="flex items-center gap-4 p-4 border border-brand-light-gray rounded-lg hover:border-brand-blue hover:shadow-md transition-all text-left bg-white group"
+                            >
+                              <div className="text-brand-gray group-hover:text-brand-blue transition-colors">
+                                {cat.icon}
+                              </div>
+                              <span className="text-[13px] font-bold text-brand-black">{cat.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-10 bg-brand-light-gray/30 p-4 rounded-lg flex items-center justify-center gap-8 border border-brand-light-gray/50">
+                      <div className="flex items-center gap-2 text-[11px] font-bold text-brand-gray">
+                        <BadgeCheck size={16} className="text-brand-teal" /> PIÈCES D'ORIGINE GARANTIES
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] font-bold text-brand-gray">
+                        <Truck size={16} className="text-brand-blue" /> LIVRAISON EXPRESS 24/48H
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center h-full pl-6 space-x-8">
+              <button onClick={onNavigateHome} className={`flex items-center gap-1 hover:text-brand-teal transition-colors ${activeView === 'home' ? 'text-brand-blue' : ''}`}>
+                <span>Accueil</span>
+              </button>
+              <button onClick={onNavigateBrands} className={`flex items-center gap-1 hover:text-brand-teal transition-colors ${activeView === 'brands' ? 'text-brand-blue' : ''}`}>
+                <span>Marques</span>
+              </button>
+              <button onClick={onNavigateServices} className={`flex items-center gap-1 hover:text-brand-teal transition-colors ${activeView === 'services' ? 'text-brand-blue' : ''}`}>
+                <span>Services</span>
+              </button>
+              <div ref={supportsRef} className="relative h-full flex items-center">
+                <button
+                  onClick={() => setActivePopup(prev => prev === 'supports' ? null : 'supports')}
+                  onDoubleClick={() => { onNavigateSupports(); setActivePopup(null); }}
+                  className={`flex items-center gap-1 hover:text-brand-teal transition-colors ${activePopup === 'supports' || activeView === 'pump-definition' || activeView === 'repair-request' || activeView === 'cylinder-repair-request' || activeView === 'exploded-views' || activeView === 'supports' ? 'text-brand-blue' : ''}`}
+                >
+                  <span>Nos supports</span><ChevronDown size={14} className={`transition-transform duration-200 ${activePopup === 'supports' ? 'rotate-180' : ''}`} />
+                </button>
+                {activePopup === 'supports' && (
+                  <div className="absolute top-full left-0 w-64 bg-white border border-brand-light-gray shadow-xl rounded-b-md py-2 animate-in fade-in slide-in-from-top-2 duration-200 z-[200]">
+                    <button onClick={() => { onNavigatePumpDefinition(); setActivePopup(null); }} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-brand-light-gray hover:text-brand-teal transition-all text-left group">
+                      <Wrench size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">Définir ma pompe</span>
+                    </button>
+                    <button onClick={() => { onNavigateRepairRequest(); setActivePopup(null); }} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-brand-light-gray hover:text-brand-teal transition-all text-left group">
+                      <Settings size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">Demande de réparation</span>
+                    </button>
+                    <button onClick={() => { onNavigateCylinderRepairRequest(); setActivePopup(null); }} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-brand-light-gray hover:text-brand-teal transition-all text-left group">
+                      <Activity size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">Demande de réparation vérin</span>
+                    </button>
+                    {isLoggedIn && (
+                      <>
+                        <div className="mx-5 my-2 border-t border-brand-light-gray"></div>
+                        <button onClick={() => { onNavigateExplodedViews(); setActivePopup(null); }} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-brand-light-gray hover:text-brand-teal transition-all text-left group">
+                          <ClipboardList size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">Vues éclatées</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+              <button onClick={onNavigateContact} className={`hover:text-brand-teal transition-colors ${activeView === 'contact' ? 'text-brand-blue' : ''}`}>Contact</button>
+            </div>
+          </nav>
+
+          <div className="flex items-center gap-4 h-full">
+            {isLoggedIn ? (
+              <div className="flex items-center gap-3">
+                {/* Commande Express Button */}
+                <button
+                  onClick={onNavigateBulkOrder}
+                  className={`flex items-center gap-2 px-4 h-10 rounded-full border transition-all ${activeView === 'bulk-order' ? 'bg-brand-teal text-white border-brand-teal shadow-md' : 'bg-white border-brand-light-gray text-brand-black hover:border-brand-teal shadow-sm'}`}
+                >
+                  <FlashIcon size={16} className={activeView === 'bulk-order' ? 'text-white' : 'text-brand-teal'} />
+                  <span className="text-[11px] font-black tracking-tight">Commande Express</span>
+                </button>
+
+                <div ref={quotesRef} className="h-full flex items-center relative">
+                  <button
+                    onClick={() => setActivePopup(prev => prev === 'quotes' ? null : 'quotes')}
+                    className={`flex items-center gap-2 px-4 h-10 rounded-full border transition-all ${activePopup === 'quotes' ? 'bg-brand-blue text-white border-brand-blue shadow-md' : 'bg-white border-brand-light-gray text-brand-black hover:border-brand-teal shadow-sm'}`}
+                  >
+                    <FileText size={16} className={activePopup === 'quotes' ? 'text-brand-teal' : 'text-brand-gray'} />
+                    <span className="text-[11px] font-black tracking-tight">Mes Devis</span>
+                    <div className="bg-brand-teal text-white text-[9px] font-black px-1.5 py-0.5 rounded-full min-w-[18px]">3</div>
+                    <ChevronDown size={14} className={`transition-transform duration-200 ${activePopup === 'quotes' ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {activePopup === 'quotes' && (
+                    <div className="absolute top-[105%] right-0 w-[320px] bg-white border border-brand-light-gray shadow-[0_15px_30px_rgba(0,0,0,0.1)] rounded-xl z-[300] animate-in fade-in slide-in-from-top-2 duration-300 overflow-hidden">
+                      <div className="p-4 bg-gray-50 border-b border-brand-light-gray flex items-center justify-between">
+                        <span className="text-[11px] font-black text-brand-black uppercase tracking-widest">Derniers devis</span>
+                        <button onClick={() => { onNavigateQuotesList(); setActivePopup(null); }} className="text-[10px] font-bold text-brand-blue hover:underline">Voir tout</button>
+                      </div>
+                      <div className="divide-y divide-brand-light-gray">
+                        {recentQuotes.map((quote) => (
+                          <div
+                            key={quote.id}
+                            onClick={() => { onNavigateQuoteDetail(quote.id); setActivePopup(null); }}
+                            className="p-4 hover:bg-gray-50 transition-colors cursor-pointer group"
+                          >
+                            <div className="flex justify-between items-start mb-1">
+                              <span className="text-[12px] font-black text-brand-black group-hover:text-brand-blue transition-colors">#{quote.id}</span>
+                              <span className="text-[12px] font-black text-brand-black">{quote.amount} € HT</span>
+                            </div>
+                            <div className="flex justify-between items-center text-[10px]">
+                              <span className="text-brand-gray font-medium flex items-center gap-1">
+                                <Clock size={12} /> {quote.date}
+                              </span>
+                              <span className={`font-black uppercase tracking-tighter ${quote.statusColor}`}>
+                                {quote.status}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <button className="w-full py-3 bg-brand-light-gray/50 hover:bg-brand-teal hover:text-white transition-all text-[11px] font-black tracking-[0.2em] flex items-center justify-center gap-2">
+                        Faire une nouvelle demande <Plus size={14} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null}
+
+            {!isLoggedIn && (
+              <button
+                onClick={onNavigateRegister}
+                className="bg-brand-teal text-brand-white px-8 py-2.5 rounded-lg text-[13px] font-bold hover:bg-brand-blue transition-all shadow-sm"
+              >
+                Devenir client
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+const BadgeCheck = ({ size, className }: { size: number, className: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" />
+  </svg>
+);
+
+export default Header;
