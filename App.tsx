@@ -7,7 +7,6 @@ import Partners from './components/Partners';
 import Services from './components/Services';
 import SupportCards from './components/SupportCards';
 import Footer from './components/Footer';
-import AIChatAssistant from './components/AIChatAssistant';
 import Dashboard, { TabId } from './components/Dashboard';
 import Checkout from './components/Checkout';
 import Brands from './components/Brands';
@@ -44,8 +43,7 @@ const App: React.FC = () => {
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [resetFlowStep, setResetFlowStep] = useState<'none' | 'forgot' | 'code' | 'reset' | 'success'>('none');
   const [dashboardTab, setDashboardTab] = useState<TabId>('dashboard');
-  const [isChatOpen, setIsChatOpen] = useState(false);
-
+  
   const wishlistItems = useMemo(() => {
     return PRODUCTS.filter(p => wishlistIds.includes(p.id));
   }, [wishlistIds]);
@@ -252,7 +250,7 @@ const App: React.FC = () => {
               onNavigateRepairRequest={navigateToRepairRequest}
               onNavigateProcess={navigateToServices}
             />
-            <SupportCards onOpenChat={() => setIsChatOpen(true)} />
+            <SupportCards />
           </>
         )}
 
@@ -363,7 +361,6 @@ const App: React.FC = () => {
         onNavigateFacebook={navigateToFacebook}
         onNavigateYouTube={navigateToYouTube}
       />
-      <AIChatAssistant forceOpen={isChatOpen} onOpenChange={setIsChatOpen} />
     </div>
   );
 };

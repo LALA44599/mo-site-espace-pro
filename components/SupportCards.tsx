@@ -2,11 +2,18 @@
 import React from 'react';
 import { Phone, Mail, MessageSquare } from 'lucide-react';
 
-interface SupportCardsProps {
-  onOpenChat?: () => void;
+declare global {
+  interface Window {
+    $crisp: any[];
+  }
 }
 
-const SupportCards: React.FC<SupportCardsProps> = ({ onOpenChat }) => {
+const SupportCards: React.FC = () => {
+  const openCrispChat = () => {
+    if (window.$crisp) {
+      window.$crisp.push(["do", "chat:open"]);
+    }
+  };
   return (
     <section className="bg-brand-white py-16">
       <div className="max-w-7xl mx-auto px-4">
@@ -61,7 +68,7 @@ const SupportCards: React.FC<SupportCardsProps> = ({ onOpenChat }) => {
               <p className="text-[12px] text-brand-gray mb-10 leading-relaxed font-medium">
                 Discutez avec notre support pour obtenir rapidement des réponses.
               </p>
-              <button className="w-full max-w-[200px] bg-brand-teal text-brand-white py-3 rounded-[5px] text-[12px] font-black shadow-md hover:bg-brand-blue transition-all tracking-widest" onClick={onOpenChat}>
+              <button className="w-full max-w-[200px] bg-brand-teal text-brand-white py-3 rounded-[5px] text-[12px] font-black shadow-md hover:bg-brand-blue transition-all tracking-widest" onClick={openCrispChat}>
                 Démarrer le chat
               </button>
             </div>

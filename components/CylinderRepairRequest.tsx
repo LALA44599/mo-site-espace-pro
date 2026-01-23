@@ -9,8 +9,10 @@ import {
   ChevronRight,
   FileDown,
   Trash2,
-  Send
+  Send,
+  Loader2
 } from 'lucide-react';
+import { sendRepairRequestEmail } from '../services/emailService';
 
 interface CylinderRepairRequestProps {
   onNavigateHome?: () => void;
@@ -18,6 +20,7 @@ interface CylinderRepairRequestProps {
 }
 
 const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigateHome, onNavigateSupports }) => {
+  const [isSending, setIsSending] = useState(false);
   const [formData, setFormData] = useState({
     societe: '', departement: '', tel: '', fax: '', service: '', demandeur: '', telContact: '', email: '',
     designation: '', nSerie: '', marque: '', tempsFonctionnement: '', reference: '',
@@ -205,6 +208,126 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
     }
 
     doc.save(`Demande_Reparation_Verin_${refNumber}.pdf`);
+  };
+
+  const sendRequest = async () => {
+    setIsSending(true);
+    try {
+      const { default: jsPDF } = await import('jspdf');
+      const doc = new jsPDF();
+
+      const today = new Date();
+      const dateStr = today.toLocaleDateString('fr-FR');
+      const refNumber = `REP-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}-${Math.floor(Math.random() * 9000) + 1000}`;
+
+      // Header with Secodi branding
+      doc.setFillColor(102, 45, 145);
+      doc.rect(0, 0, 210, 35, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(24);
+      doc.setFont('helvetica', 'bold');
+      doc.text('.Secodi', 14, 22);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Demande de Reparation Verin', 140, 15);
+      doc.text(`Ref: ${refNumber}`, 140, 22);
+      doc.text(`Date: ${dateStr}`, 140, 29);
+
+      let yPos = 50;
+      doc.setTextColor(102, 45, 145);
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text('FICHE DE DEMANDE DE REPARATION VERIN', 14, yPos);
+      yPos += 15;
+
+      const drawSection = (title: string, content: string[], startY: number): number => {
+        doc.setFillColor(245, 247, 250);
+        doc.roundedRect(14, startY, 182, 8, 2, 2, 'F');
+        doc.setTextColor(102, 45, 145);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text(title, 18, startY + 6);
+        let y = startY + 14;
+        doc.setTextColor(60, 60, 60);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        content.forEach(line => { doc.text(line, 18, y); y += 6; });
+        return y + 4;
+      };
+
+      yPos = drawSection('INFORMATIONS GENERALES', [
+        `Societe : ${formData.societe || '—'}`,
+        `Departement : ${formData.departement || '—'}`,
+        `Telephone : ${formData.tel || '—'}    Fax : ${formData.fax || '—'}`,
+        `Service : ${formData.service || '—'}`,
+        `Demandeur : ${formData.demandeur || '—'}`,
+        `Tel contact : ${formData.telContact || '—'}`,
+        `E-mail : ${formData.email || '—'}`
+      ], yPos);
+
+      yPos = drawSection('DETAILS DU VERIN', [
+        `Designation : ${formData.designation || '—'}`,
+        `N° de serie : ${formData.nSerie || '—'}`,
+        `Marque : ${formData.marque || '—'}`,
+        `Reference : ${formData.reference || '—'}`
+      ], yPos);
+
+      const enginType = formData.enginType === 'agricole' ? 'Engin agricole' : 'Engin TP';
+      const typeDetail = formData.agricoleType || formData.tpType || '—';
+      yPos = drawSection('CE VERIN EST MONTE SUR', [
+        `Type d'engin : ${enginType}`,
+        `Categorie : ${typeDetail}`,
+        `Marque : ${formData.marqueEngin || '—'}`,
+        `Modele : ${formData.modeleEngin || '—'}`
+      ], yPos);
+
+      yPos = drawSection('CARACTERISTIQUES DU VERIN', [
+        `Course : ${formData.course || '—'} mm`,
+        `Diametre tige : ${formData.diametretige || '—'} mm`,
+        `Diametre cylindre : ${formData.diametrecylindre || '—'} mm`,
+        `Pression de travail : ${formData.pressiontravail || '—'} bar`
+      ], yPos);
+
+      if (yPos > 200) { doc.addPage(); yPos = 20; }
+
+      const defautsList = formData.defauts.length > 0 ? formData.defauts.map(d => `• ${d}`) : ['Aucun defaut selectionne'];
+      if (formData.autreDefaut) defautsList.push(`• Autre : ${formData.autreDefaut}`);
+      yPos = drawSection('DEFAUTS CONSTATES', defautsList, yPos);
+
+      yPos = drawSection('DEVIS', [
+        formData.souhaitDevis === 'oui' ? 'Le client souhaite recevoir un devis avant reparation.' : 'Le client ne souhaite pas de devis, proceder directement a la reparation.'
+      ], yPos);
+
+      // Get PDF as base64
+      const pdfBase64 = doc.output('datauristring').split(',')[1];
+      const filename = `Demande_Reparation_Verin_${refNumber}.pdf`;
+
+      // Save PDF locally
+      doc.save(filename);
+
+      // Send email
+      const result = await sendRepairRequestEmail(
+        pdfBase64,
+        filename,
+        {
+          societe: formData.societe,
+          demandeur: formData.demandeur,
+          email: formData.email,
+          tel: formData.tel,
+          designation: formData.designation,
+          marque: formData.marque,
+          reference: formData.reference
+        },
+        'verin'
+      );
+
+      alert(result.message);
+    } catch (error) {
+      console.error('Erreur lors de l\'envoi:', error);
+      alert('Une erreur est survenue. Le PDF a été téléchargé, veuillez l\'envoyer manuellement à lbernard@secodi.fr');
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -618,11 +741,12 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
                 Tout réinitialiser
               </button>
               <button
-                onClick={() => alert('Votre demande de réparation de vérin a été envoyée avec succès!')}
-                className="flex items-center gap-2 px-6 py-3 bg-brand-teal text-white rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-[#38b19a] transition-all shadow-md"
+                onClick={sendRequest}
+                disabled={isSending}
+                className="flex items-center gap-2 px-6 py-3 bg-brand-teal text-white rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-[#38b19a] transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <ChevronRight size={18} />
-                Envoyer ma demande de réparation
+                {isSending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
+                {isSending ? 'Envoi en cours...' : 'Envoyer ma demande de réparation'}
               </button>
             </div>
           </div>
