@@ -30,7 +30,9 @@ import {
   RefreshCw,
   ShieldCheck,
   CreditCard,
-  Settings
+  Settings,
+  Handshake,
+  Check
 } from 'lucide-react';
 
 export type TabId = 'dashboard' | 'history' | 'tracking' | 'navigation' | 'account' | 'enterprise';
@@ -40,12 +42,39 @@ interface DashboardProps {
   initialTab?: TabId;
 }
 
+interface OrderProduct {
+  id: string;
+  name: string;
+  reference: string;
+  quantity: number;
+  unitPrice: number;
+  image: string;
+}
+
 interface Order {
   id: string;
   status: 'TERMINÉE' | 'EN COURS' | 'ANNULÉE';
   date: string;
   total: string;
   itemsCount: number;
+  deliveryDate?: string;
+  paymentMethod: string;
+  billingAddress: {
+    company: string;
+    address: string;
+    city: string;
+    postalCode: string;
+    country: string;
+  };
+  shippingAddress: {
+    company: string;
+    address: string;
+    city: string;
+    postalCode: string;
+    country: string;
+    recipient: string;
+  };
+  products: OrderProduct[];
 }
 
 interface NavProduct {
@@ -87,46 +116,85 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
     { id: 'enterprise' as TabId, label: 'Entreprise', icon: <Building2 size={18} /> },
   ];
 
+  // État pour la pagination
+  const [historyPage, setHistoryPage] = useState(1);
+  const ordersPerPage = 10;
+
+  const defaultBillingAddress = {
+    company: 'SOCIETE ETS FAVA',
+    address: '12 Rue Des Frênes, Zone Industrielle Sud',
+    city: 'Nantes',
+    postalCode: '44000',
+    country: 'France'
+  };
+
+  const defaultShippingAddress = {
+    company: 'SOCIETE ETS FAVA',
+    address: '12 Rue Des Frênes, Zone Industrielle Sud',
+    city: 'Nantes',
+    postalCode: '44000',
+    country: 'France',
+    recipient: 'Kevin Gilbert'
+  };
+
+  const sampleProducts: OrderProduct[] = [
+    { id: 'p1', name: 'Pompe hydraulique P3-075', reference: '2534308', quantity: 2, unitPrice: 445.00, image: '/images/product.png' },
+    { id: 'p2', name: 'Moteur hydraulique M4-125', reference: '2534309', quantity: 1, unitPrice: 625.00, image: '/images/product.png' },
+    { id: 'p3', name: 'Filtre hydraulique F200', reference: '2534310', quantity: 3, unitPrice: 85.00, image: '/images/product.png' },
+    { id: 'p4', name: 'Joint torique kit complet', reference: '2534311', quantity: 5, unitPrice: 12.50, image: '/images/product.png' },
+    { id: 'p5', name: 'Vérin hydraulique C5-080', reference: '2534312', quantity: 1, unitPrice: 340.00, image: '/images/product.png' },
+  ];
+
   const allOrders: Order[] = [
-    { id: 'S1058407', status: 'TERMINÉE', date: '07 DÉC, 2024 23:26', total: '1500€', itemsCount: 5 },
-    { id: 'S1057409', status: 'EN COURS', date: '30 JAN, 2025 07:52', total: '1500€', itemsCount: 5 },
-    { id: 'S1045582', status: 'ANNULÉE', date: '15 DÉC, 2024 23:26', total: '1500€', itemsCount: 5 },
-    { id: 'S1034225', status: 'TERMINÉE', date: '05 NOV, 2024 19:28', total: '1500€', itemsCount: 5 },
-    { id: 'S1025324', status: 'TERMINÉE', date: '30 OCT, 2024 07:52', total: '1500€', itemsCount: 5 },
+    { id: 'S1058407', status: 'TERMINÉE', date: '07 DÉC, 2019 23:26', total: '1500€', itemsCount: 5, deliveryDate: '12 DÉC, 2019', paymentMethod: 'Virement bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'EN COURS', date: '30 DÉC, 2019 07:52', total: '1500€', itemsCount: 5, paymentMethod: 'Carte bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'ANNULÉE', date: '07 DÉC, 2019 23:26', total: '1500€', itemsCount: 5, paymentMethod: 'Virement bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '5 FÉV, 2019 19:28', total: '1500€', itemsCount: 5, deliveryDate: '10 FÉV, 2019', paymentMethod: 'Prélèvement', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '30 MAR, 2019 07:52', total: '1500€', itemsCount: 5, deliveryDate: '04 AVR, 2019', paymentMethod: 'Virement bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'ANNULÉE', date: '04 JUIN, 2019 21:42', total: '1500€', itemsCount: 5, paymentMethod: 'Carte bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '24 AOU, 2019 19:28', total: '1500€', itemsCount: 5, deliveryDate: '29 AOU, 2019', paymentMethod: 'Virement bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '20 MAR, 2019 23:14', total: '1500€', itemsCount: 5, deliveryDate: '25 MAR, 2019', paymentMethod: 'Prélèvement', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '19 JAN, 2019 21:42', total: '1500€', itemsCount: 5, deliveryDate: '24 JAN, 2019', paymentMethod: 'Virement bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '5 JUI, 2019 07:52', total: '1500€', itemsCount: 5, deliveryDate: '10 JUI, 2019', paymentMethod: 'Carte bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'ANNULÉE', date: '26 AVR, 2019 05:18', total: '1500€', itemsCount: 5, paymentMethod: 'Virement bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '14 JUI, 2019 07:52', total: '1500€', itemsCount: 5, deliveryDate: '19 JUI, 2019', paymentMethod: 'Prélèvement', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '14 JUI, 2019 07:52', total: '1500€', itemsCount: 5, deliveryDate: '19 JUI, 2019', paymentMethod: 'Virement bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '14 JUI, 2019 07:52', total: '1500€', itemsCount: 5, deliveryDate: '19 JUI, 2019', paymentMethod: 'Carte bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
+    { id: 'S1058407', status: 'TERMINÉE', date: '14 JUI, 2019 07:52', total: '1500€', itemsCount: 5, deliveryDate: '19 JUI, 2019', paymentMethod: 'Virement bancaire', billingAddress: defaultBillingAddress, shippingAddress: defaultShippingAddress, products: sampleProducts },
   ];
 
   const navigationData: NavSection[] = [
     {
       date: 'AUJOURD\'HUI',
       products: [
-        { id: 'n1', name: 'Pompe hydraulique – Série P2 Haute Pression', image: 'https://picsum.photos/seed/p2/300/300', brandLogo: 'https://www.secodi.fr/images/logo_danfoss.png', isFavorite: true },
-        { id: 'n2', name: 'Moteur Perkins Série 400 - Diesel Industriel', image: 'https://picsum.photos/seed/engine1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_perkins.png', isFavorite: false },
-        { id: 'n3', name: 'Distributeur Parker D1VW - Valve Directionnelle', image: 'https://picsum.photos/seed/valve1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: true },
-        { id: 'n4', name: 'Filtre Hydraulique Donaldson P164375', image: 'https://picsum.photos/seed/filter1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_donaldson.png', isFavorite: false },
-        { id: 'n5', name: 'Vérin Hydraulique Bosch Rexroth CDT3', image: 'https://picsum.photos/seed/cylinder1/300/300', brandLogo: '/assets/logo-bosch.png', isFavorite: false },
-        { id: 'n6', name: 'Joint Haute Pression Parker O-Ring Kit', image: 'https://picsum.photos/seed/seal1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: true },
+        { id: 'n1', name: 'Pompe hydraulique – Série P2 Haute Pression', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_danfoss.png', isFavorite: true },
+        { id: 'n2', name: 'Moteur Perkins Série 400 - Diesel Industriel', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_perkins.png', isFavorite: false },
+        { id: 'n3', name: 'Distributeur Parker D1VW - Valve Directionnelle', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: true },
+        { id: 'n4', name: 'Filtre Hydraulique Donaldson P164375', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_donaldson.png', isFavorite: false },
+        { id: 'n5', name: 'Vérin Hydraulique Bosch Rexroth CDT3', image: '/images/product.png', brandLogo: '/assets/logo-bosch.png', isFavorite: false },
+        { id: 'n6', name: 'Joint Haute Pression Parker O-Ring Kit', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: true },
       ]
     },
     {
       date: 'HIER',
       products: [
-        { id: 'n7', name: 'Moteur Hydraulique Danfoss OMT 315', image: 'https://picsum.photos/seed/motor2/300/300', brandLogo: 'https://www.secodi.fr/images/logo_danfoss.png', isFavorite: false },
-        { id: 'n8', name: 'Accumulateur Hydraulique Parker A1N0', image: 'https://picsum.photos/seed/accumulator1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: true },
-        { id: 'n9', name: 'Pompe à Engrenages Bosch Rexroth AZPF', image: 'https://picsum.photos/seed/gearpump1/300/300', brandLogo: '/assets/logo-bosch.png', isFavorite: false },
-        { id: 'n10', name: 'Filtre à Air Donaldson P608667', image: 'https://picsum.photos/seed/airfilter1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_donaldson.png', isFavorite: false },
-        { id: 'n11', name: 'Vanne Proportionnelle Parker D3FP', image: 'https://picsum.photos/seed/propvalve1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: true },
-        { id: 'n12', name: 'Bloc Hydraulique Danfoss PVG32', image: 'https://picsum.photos/seed/block1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_danfoss.png', isFavorite: false },
+        { id: 'n7', name: 'Moteur Hydraulique Danfoss OMT 315', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_danfoss.png', isFavorite: false },
+        { id: 'n8', name: 'Accumulateur Hydraulique Parker A1N0', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: true },
+        { id: 'n9', name: 'Pompe à Engrenages Bosch Rexroth AZPF', image: '/images/product.png', brandLogo: '/assets/logo-bosch.png', isFavorite: false },
+        { id: 'n10', name: 'Filtre à Air Donaldson P608667', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_donaldson.png', isFavorite: false },
+        { id: 'n11', name: 'Vanne Proportionnelle Parker D3FP', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: true },
+        { id: 'n12', name: 'Bloc Hydraulique Danfoss PVG32', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_danfoss.png', isFavorite: false },
       ]
     },
     {
       date: 'CETTE SEMAINE',
       products: [
-        { id: 'n13', name: 'Moteur Diesel Perkins 1104D-44T', image: 'https://picsum.photos/seed/diesel1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_perkins.png', isFavorite: true },
-        { id: 'n14', name: 'Pompe Hydraulique Parker PV180', image: 'https://picsum.photos/seed/pump3/300/300', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: false },
-        { id: 'n15', name: 'Cartouche Filtre Donaldson P551329', image: 'https://picsum.photos/seed/cartridge1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_donaldson.png', isFavorite: false },
-        { id: 'n16', name: 'Distributeur Hydraulique Bosch 0811', image: 'https://picsum.photos/seed/distributor1/300/300', brandLogo: '/assets/logo-bosch.png', isFavorite: true },
-        { id: 'n17', name: 'Flexible Hydraulique Parker 471TC', image: 'https://picsum.photos/seed/hose1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: false },
-        { id: 'n18', name: 'Manomètre Digital Danfoss AKS', image: 'https://picsum.photos/seed/gauge1/300/300', brandLogo: 'https://www.secodi.fr/images/logo_danfoss.png', isFavorite: true },
+        { id: 'n13', name: 'Moteur Diesel Perkins 1104D-44T', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_perkins.png', isFavorite: true },
+        { id: 'n14', name: 'Pompe Hydraulique Parker PV180', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: false },
+        { id: 'n15', name: 'Cartouche Filtre Donaldson P551329', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_donaldson.png', isFavorite: false },
+        { id: 'n16', name: 'Distributeur Hydraulique Bosch 0811', image: '/images/product.png', brandLogo: '/assets/logo-bosch.png', isFavorite: true },
+        { id: 'n17', name: 'Flexible Hydraulique Parker 471TC', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_parker.png', isFavorite: false },
+        { id: 'n18', name: 'Manomètre Digital Danfoss AKS', image: '/images/product.png', brandLogo: 'https://www.secodi.fr/images/logo_danfoss.png', isFavorite: true },
       ]
     }
   ];
@@ -582,7 +650,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
                   <button className="absolute top-3 right-3 transition-colors z-20 p-1.5 rounded-full hover:bg-gray-100 text-brand-teal/40 group-hover:text-brand-teal">
                     <Heart size={20} />
                   </button>
-                  <img src={`https://picsum.photos/seed/product${i}/300/300`} alt={product.name} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
+                  <img src="/images/product.png" alt={product.name} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
                 </div>
 
                 <div className="flex-1 flex flex-col p-4">
@@ -630,49 +698,177 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
       o.status.toLowerCase().includes(historySearch.toLowerCase())
     );
 
+    const totalPages = Math.ceil(filteredOrders.length / ordersPerPage);
+    const paginatedOrders = filteredOrders.slice(
+      (historyPage - 1) * ordersPerPage,
+      historyPage * ordersPerPage
+    );
+
+    // Si une commande est sélectionnée, afficher les détails
+    if (selectedOrderId) {
+      const orderIndex = allOrders.findIndex(o => o.id === selectedOrderId);
+      const order = allOrders[orderIndex];
+      if (!order) return null;
+
+      return (
+        <div className="animate-in fade-in duration-300">
+          <div className="mb-6">
+            <button
+              onClick={() => setSelectedOrderId(null)}
+              className="flex items-center gap-2 text-brand-teal hover:underline text-sm font-bold"
+            >
+              <ChevronLeft size={16} /> Retour à l'historique
+            </button>
+          </div>
+
+          <header className="mb-8">
+            <h2 className="text-2xl font-bold text-brand-black mb-1">Détails de la commande {order.id}</h2>
+            <p className="text-sm text-brand-gray">Commande passée le {order.date}</p>
+          </header>
+
+          {/* Statut et livraison */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="bg-white p-6 rounded-xl shadow-md">
+              <h4 className="text-[11px] font-bold text-brand-gray uppercase mb-4">Statut de la commande</h4>
+              <span className={`px-3 py-1.5 rounded-md text-[11px] font-bold ${getStatusStyle(order.status)}`}>
+                {order.status}
+              </span>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-md">
+              <h4 className="text-[11px] font-bold text-brand-gray uppercase mb-4">Date de livraison</h4>
+              <p className="text-sm font-bold text-brand-black">
+                {order.deliveryDate || 'En attente'}
+              </p>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-md">
+              <h4 className="text-[11px] font-bold text-brand-gray uppercase mb-4">Moyen de paiement</h4>
+              <div className="flex items-center gap-2">
+                <CreditCard size={18} className="text-brand-blue" />
+                <p className="text-sm font-bold text-brand-black">{order.paymentMethod}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Produits commandés */}
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
+            <div className="px-6 py-4 border-b border-gray-100">
+              <h3 className="text-[12px] font-bold text-brand-black uppercase">Produits commandés ({order.products.length})</h3>
+            </div>
+            <div className="divide-y divide-gray-100">
+              {order.products.map((product) => (
+                <div key={product.id} className="p-6 flex items-center gap-6">
+                  <div className="w-20 h-20 bg-gray-50 rounded-lg overflow-hidden shrink-0">
+                    <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="text-sm font-bold text-brand-black mb-1">{product.name}</h4>
+                    <p className="text-xs text-brand-gray">Réf: {product.reference}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xs text-brand-gray mb-1">Quantité</p>
+                    <p className="text-sm font-bold text-brand-black">{product.quantity}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xs text-brand-gray mb-1">Prix unitaire</p>
+                    <p className="text-sm font-bold text-brand-black">{product.unitPrice.toFixed(2)} €</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-brand-gray mb-1">Total</p>
+                    <p className="text-sm font-bold text-brand-blue">{(product.unitPrice * product.quantity).toFixed(2)} €</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="px-6 py-4 bg-gray-50 flex justify-end">
+              <div className="text-right">
+                <p className="text-xs text-brand-gray mb-1">Total commande HT</p>
+                <p className="text-xl font-bold text-brand-blue">{order.total}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Adresses */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Adresse de facturation */}
+            <div className="bg-white rounded-xl shadow-lg p-6">
+              <h3 className="text-[12px] font-bold text-brand-black uppercase mb-6">Adresse de facturation</h3>
+              <div className="space-y-3">
+                <p className="text-sm font-bold text-brand-black">{order.billingAddress.company}</p>
+                <p className="text-sm text-brand-gray">{order.billingAddress.address}</p>
+                <p className="text-sm text-brand-gray">{order.billingAddress.postalCode} {order.billingAddress.city}</p>
+                <p className="text-sm text-brand-gray">{order.billingAddress.country}</p>
+              </div>
+            </div>
+
+            {/* Adresse de livraison */}
+            <div className="bg-white rounded-xl shadow-lg p-6">
+              <h3 className="text-[12px] font-bold text-brand-black uppercase mb-6">Adresse de livraison</h3>
+              <div className="space-y-3">
+                <p className="text-sm font-bold text-brand-black">{order.shippingAddress.recipient}</p>
+                <p className="text-sm text-brand-gray">{order.shippingAddress.company}</p>
+                <p className="text-sm text-brand-gray">{order.shippingAddress.address}</p>
+                <p className="text-sm text-brand-gray">{order.shippingAddress.postalCode} {order.shippingAddress.city}</p>
+                <p className="text-sm text-brand-gray">{order.shippingAddress.country}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="animate-in fade-in duration-300">
-        <header className="mb-8 flex justify-between items-center">
-          <div>
-            <h2 className="text-2xl font-bold text-brand-black mb-1">Historique des commandes</h2>
-            <p className="text-sm text-brand-gray">Consultez et gérez l'ensemble de vos commandes passées.</p>
-          </div>
-          <div className="relative w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gray" size={16} />
-            <input
-              type="text"
-              placeholder="Rechercher une commande..."
-              value={historySearch}
-              onChange={(e) => setHistorySearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-brand-white border border-brand-light-gray rounded-lg text-sm outline-none focus:border-brand-teal text-brand-black"
-            />
+        <header className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <h2 className="text-[13px] font-black text-brand-black uppercase tracking-tight">Historique des commandes</h2>
+          <div className="flex items-center gap-4">
+            <div className="relative w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gray" size={16} />
+              <input
+                type="text"
+                placeholder="Rechercher par ID de commande"
+                value={historySearch}
+                onChange={(e) => setHistorySearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 bg-brand-white border border-brand-light-gray rounded-lg text-sm outline-none focus:border-brand-teal text-brand-black"
+              />
+            </div>
+            <div className="relative w-40">
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gray" size={16} />
+              <input
+                type="text"
+                placeholder="DD/MM/YYYY"
+                className="w-full pl-10 pr-4 py-2 bg-brand-white border border-brand-light-gray rounded-lg text-sm outline-none focus:border-brand-teal text-brand-black"
+              />
+            </div>
           </div>
         </header>
 
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           <table className="w-full text-left text-[13px]">
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="px-8 py-5 font-bold text-brand-gray uppercase tracking-tight">ID COMMANDE</th>
-                <th className="px-8 py-5 font-bold text-brand-gray uppercase tracking-tight">STATUT</th>
-                <th className="px-8 py-5 font-bold text-brand-gray uppercase tracking-tight">DATE</th>
-                <th className="px-8 py-5 font-bold text-brand-gray uppercase tracking-tight">TOTAL</th>
-                <th className="px-8 py-5 font-bold text-brand-gray uppercase tracking-tight text-right">ACTION</th>
+                <th className="px-6 py-4 font-bold text-brand-gray uppercase tracking-tight text-[11px]">ID Commande</th>
+                <th className="px-6 py-4 font-bold text-brand-gray uppercase tracking-tight text-[11px]">Statut</th>
+                <th className="px-6 py-4 font-bold text-brand-gray uppercase tracking-tight text-[11px]">Date</th>
+                <th className="px-6 py-4 font-bold text-brand-gray uppercase tracking-tight text-[11px]">Total</th>
+                <th className="px-6 py-4 font-bold text-brand-gray uppercase tracking-tight text-[11px] text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-light-gray">
-              {filteredOrders.map((order) => (
-                <tr key={order.id} className="hover:bg-brand-light-gray transition-colors">
-                  <td className="px-8 py-5 font-bold text-brand-black">{order.id}</td>
-                  <td className="px-8 py-5 font-bold">
-                    <span className={`px-3 py-1 rounded-md text-[10px] font-bold ${getStatusStyle(order.status)}`}>
+            <tbody className="divide-y divide-gray-100">
+              {paginatedOrders.map((order, idx) => (
+                <tr key={`${order.id}-${idx}`} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-6 py-4 font-bold text-brand-black">{order.id}</td>
+                  <td className="px-6 py-4">
+                    <span className={`px-3 py-1 rounded text-[10px] font-bold ${getStatusStyle(order.status)}`}>
                       {order.status}
                     </span>
                   </td>
-                  <td className="px-8 py-5 text-brand-gray">{order.date}</td>
-                  <td className="px-8 py-5 font-bold text-brand-black">{order.total} <span className="text-brand-gray font-normal">({order.itemsCount} Produits)</span></td>
-                  <td className="px-8 py-5 text-right">
-                    <button onClick={() => setActiveTab('tracking')} className="text-brand-teal font-bold hover:underline">
+                  <td className="px-6 py-4 text-brand-gray">{order.date}</td>
+                  <td className="px-6 py-4 font-bold text-brand-black">{order.total} <span className="text-brand-gray font-normal">({order.itemsCount} produits)</span></td>
+                  <td className="px-6 py-4 text-right">
+                    <button
+                      onClick={() => setSelectedOrderId(order.id)}
+                      className="text-brand-teal font-bold hover:underline text-sm"
+                    >
                       Voir détails
                     </button>
                   </td>
@@ -681,6 +877,41 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex justify-center items-center gap-2 mt-8">
+            <button
+              onClick={() => setHistoryPage(p => Math.max(1, p - 1))}
+              disabled={historyPage === 1}
+              className="w-10 h-10 rounded-full border border-brand-teal text-brand-teal flex items-center justify-center hover:bg-brand-teal hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+              <button
+                key={page}
+                onClick={() => setHistoryPage(page)}
+                className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
+                  historyPage === page
+                    ? 'bg-brand-teal text-white'
+                    : 'text-brand-gray hover:bg-gray-100'
+                }`}
+              >
+                {page.toString().padStart(2, '0')}
+              </button>
+            ))}
+
+            <button
+              onClick={() => setHistoryPage(p => Math.min(totalPages, p + 1))}
+              disabled={historyPage === totalPages}
+              className="w-10 h-10 rounded-full border border-brand-teal text-brand-teal flex items-center justify-center hover:bg-brand-teal hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
       </div>
     );
   };
@@ -706,19 +937,64 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
             <p className="text-sm text-brand-gray">Détails et état d'avancement de votre livraison.</p>
           </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white p-6 rounded-xl shadow-md">
-          <h4 className="text-[11px] font-bold text-brand-gray uppercase mb-4">Statut actuel</h4>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-brand-blue-50 text-brand-blue flex items-center justify-center">
-              <Truck size={20} />
+      {/* Horizontal Progress Tracker */}
+      <div className="bg-white rounded-xl shadow-lg p-8 mb-8">
+        <div className="relative">
+          {/* Progress Line Background */}
+          <div className="absolute top-5 left-[60px] right-[60px] h-[3px] bg-gray-200 rounded-full" />
+          {/* Progress Line Active */}
+          <div className="absolute top-5 left-[60px] h-[3px] bg-emerald-500 rounded-full" style={{ width: '50%' }} />
+
+          {/* Steps */}
+          <div className="flex justify-between relative">
+            {/* Step 1 - Commande validée */}
+            <div className="flex flex-col items-center w-[120px]">
+              <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white mb-3 z-10 border-4 border-white shadow-md">
+                <Check size={20} strokeWidth={3} />
+              </div>
+              <div className="w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center mb-2">
+                <ClipboardCheck size={24} className="text-emerald-600" />
+              </div>
+              <p className="text-[11px] font-bold text-brand-black text-center">Commande validée</p>
             </div>
-            <div>
-              <p className="text-sm font-bold text-brand-black">En cours de livraison</p>
-              <p className="text-xs text-brand-gray">Estimé le 05 Fév 2025</p>
+
+            {/* Step 2 - Préparation */}
+            <div className="flex flex-col items-center w-[120px]">
+              <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white mb-3 z-10 border-4 border-white shadow-md">
+                <div className="w-3 h-3 bg-white rounded-full" />
+              </div>
+              <div className="w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center mb-2">
+                <Package size={24} className="text-emerald-500" />
+              </div>
+              <p className="text-[11px] font-bold text-brand-black text-center">Préparation</p>
+            </div>
+
+            {/* Step 3 - En transit */}
+            <div className="flex flex-col items-center w-[120px]">
+              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mb-3 z-10 border-4 border-white shadow-md">
+                <div className="w-3 h-3 bg-gray-400 rounded-full" />
+              </div>
+              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-2">
+                <Truck size={24} className="text-gray-400" />
+              </div>
+              <p className="text-[11px] font-medium text-brand-gray text-center">En transit</p>
+            </div>
+
+            {/* Step 4 - Livré */}
+            <div className="flex flex-col items-center w-[120px]">
+              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mb-3 z-10 border-4 border-white shadow-md">
+                <div className="w-3 h-3 bg-gray-400 rounded-full" />
+              </div>
+              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-2">
+                <Handshake size={24} className="text-gray-400" />
+              </div>
+              <p className="text-[11px] font-medium text-brand-gray text-center">Livré</p>
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div className="bg-white p-6 rounded-xl shadow-md">
           <h4 className="text-[11px] font-bold text-brand-gray uppercase mb-4">N° de suivi</h4>
           <p className="text-sm font-bold text-brand-black mb-1">FR-SECODI-45218547</p>
@@ -732,40 +1008,38 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
       </div>
 
           <div className="bg-white rounded-xl shadow-lg p-8">
-            <h4 className="text-[11px] font-bold text-brand-black uppercase mb-8">Progression de la commande</h4>
-            <div className="space-y-8 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-brand-light-gray">
+            <h4 className="text-[11px] font-bold text-brand-black uppercase mb-8">Historique détaillé</h4>
+            <div className="space-y-6 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-brand-light-gray">
               <div className="flex gap-6 relative">
-                <div className="w-6 h-6 rounded-full bg-brand-teal flex items-center justify-center text-brand-white z-10 shadow-sm">
-                  <CheckCircle2 size={14} />
+                <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center text-white z-10 shadow-sm">
+                  <Check size={14} />
                 </div>
-                <div>
+                <div className="flex-1">
                   <p className="text-sm font-bold text-brand-black">Commande validée</p>
                   <p className="text-xs text-brand-gray">30 Jan, 2025 - 08:30</p>
                 </div>
               </div>
               <div className="flex gap-6 relative">
-                <div className="w-6 h-6 rounded-full bg-brand-teal flex items-center justify-center text-brand-white z-10 shadow-sm">
-                  <CheckCircle2 size={14} />
+                <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center text-white z-10 shadow-sm animate-pulse">
+                  <Package size={12} />
                 </div>
-                <div>
+                <div className="flex-1">
                   <p className="text-sm font-bold text-brand-black">Préparation en entrepôt</p>
-                  <p className="text-xs text-brand-gray">30 Jan, 2025 - 14:15</p>
+                  <p className="text-xs text-brand-gray">En cours...</p>
                 </div>
               </div>
-              <div className="flex gap-6 relative">
-                <div className="w-6 h-6 rounded-full bg-brand-blue flex items-center justify-center text-brand-white z-10 shadow-sm animate-pulse">
-                  <Truck size={14} />
-                </div>
-                <div>
+              <div className="flex gap-6 relative opacity-40">
+                <div className="w-6 h-6 rounded-full bg-gray-300 z-10" />
+                <div className="flex-1">
                   <p className="text-sm font-bold text-brand-black">En transit</p>
-                  <p className="text-xs text-brand-gray">31 Jan, 2025 - 09:12</p>
+                  <p className="text-xs text-brand-gray">En attente</p>
                 </div>
               </div>
-              <div className="flex gap-6 relative opacity-30">
-                <div className="w-6 h-6 rounded-full bg-brand-light-gray z-10" />
-                <div>
+              <div className="flex gap-6 relative opacity-40">
+                <div className="w-6 h-6 rounded-full bg-gray-300 z-10" />
+                <div className="flex-1">
                   <p className="text-sm font-bold text-brand-black">Livraison effectuée</p>
-                  <p className="text-xs text-brand-gray">Prévu prochainement</p>
+                  <p className="text-xs text-brand-gray">En attente</p>
                 </div>
               </div>
             </div>

@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { Package, Truck, ShieldCheck, Headphones, Linkedin, Facebook, Youtube, CheckCircle, Loader2 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface FooterProps {
   onNavigateHome: () => void;
@@ -39,6 +40,7 @@ const Footer: React.FC<FooterProps> = ({
   onNavigateFacebook,
   onNavigateYouTube
 }) => {
+  const { t } = useLanguage();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [newsletterMessage, setNewsletterMessage] = useState('');
@@ -50,13 +52,13 @@ const Footer: React.FC<FooterProps> = ({
   const handleNewsletterSubmit = async () => {
     if (!newsletterEmail.trim()) {
       setNewsletterStatus('error');
-      setNewsletterMessage('Veuillez entrer votre email');
+      setNewsletterMessage(t.footerSection.enterEmail);
       return;
     }
 
     if (!isValidEmail(newsletterEmail)) {
       setNewsletterStatus('error');
-      setNewsletterMessage('Email invalide');
+      setNewsletterMessage(t.footerSection.invalidEmail);
       return;
     }
 
@@ -82,7 +84,7 @@ const Footer: React.FC<FooterProps> = ({
         })
       });
       setNewsletterStatus('success');
-      setNewsletterMessage('Inscription réussie !');
+      setNewsletterMessage(t.footerSection.subscriptionSuccess);
       setNewsletterEmail('');
       setTimeout(() => {
         setNewsletterStatus('idle');
@@ -90,7 +92,7 @@ const Footer: React.FC<FooterProps> = ({
       }, 3000);
     } catch (error) {
       setNewsletterStatus('error');
-      setNewsletterMessage('Erreur, réessayez');
+      setNewsletterMessage(t.footerSection.subscriptionError);
       setTimeout(() => {
         setNewsletterStatus('idle');
         setNewsletterMessage('');
@@ -105,19 +107,19 @@ const Footer: React.FC<FooterProps> = ({
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="flex items-center gap-4">
             <Package className="text-brand-blue" size={32} />
-            <span className="font-bold text-sm text-brand-black tracking-wide">+45 000 références</span>
+            <span className="font-bold text-sm text-brand-black tracking-wide">{t.footerSection.references}</span>
           </div>
           <div className="flex items-center gap-4 border-l border-brand-gray-50 pl-8" onClick={onNavigateShipping}>
             <Truck className="text-brand-blue" size={32} />
-            <span className="font-bold text-sm text-brand-black tracking-wide cursor-pointer hover:text-brand-blue transition-colors">Livraison sous 48h</span>
+            <span className="font-bold text-sm text-brand-black tracking-wide cursor-pointer hover:text-brand-blue transition-colors">{t.footerSection.delivery}</span>
           </div>
           <div className="flex items-center gap-4 border-l border-brand-gray-50 pl-8">
             <ShieldCheck className="text-brand-blue" size={32} />
-            <span className="font-bold text-sm text-brand-black tracking-wide">Produits originaux</span>
+            <span className="font-bold text-sm text-brand-black tracking-wide">{t.footerSection.originalProducts}</span>
           </div>
           <div className="flex items-center gap-4 border-l border-brand-gray-50 pl-8">
             <Headphones className="text-brand-blue" size={32} />
-            <span className="font-bold text-sm text-brand-black tracking-wide">Support technique</span>
+            <span className="font-bold text-sm text-brand-black tracking-wide">{t.footerSection.technicalSupport}</span>
           </div>
         </div>
       </div>
@@ -127,22 +129,22 @@ const Footer: React.FC<FooterProps> = ({
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-5 gap-12">
           {/* Contact */}
           <div className="col-span-1 text-brand-white">
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">Contactez-nous</h4>
+            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.contactUs}</h4>
             <div className="space-y-6 text-sm">
               <div>
-                <span className="block text-brand-white opacity-50 mb-1 text-[11px]">Téléphone</span>
+                <span className="block text-brand-white opacity-50 mb-1 text-[11px]">{t.footerSection.phone}</span>
                 <span className="font-medium">02 40 95 13 13</span>
               </div>
               <div>
-                <span className="block text-brand-white opacity-50 mb-1 text-[11px]">E-mail</span>
+                <span className="block text-brand-white opacity-50 mb-1 text-[11px]">{t.footerSection.email}</span>
                 <a href="mailto:contact.ht@secodi.fr" className="font-medium hover:text-brand-teal transition-colors">contact.ht@secodi.fr</a>
               </div>
               <div>
-                <span className="block text-brand-white opacity-50 mb-1 text-[11px]">Adresse</span>
+                <span className="block text-brand-white opacity-50 mb-1 text-[11px]">{t.footerSection.address}</span>
                 <span className="font-medium leading-relaxed">44118, La Chevrolière<br />Parc de la tournebride</span>
               </div>
               <div className="pt-4">
-                <span className="block mb-4 text-[11px] opacity-50 uppercase">Suivez-nous</span>
+                <span className="block mb-4 text-[11px] opacity-50 uppercase">{t.footerSection.followUs}</span>
                 <div className="flex space-x-4">
                   <Linkedin size={20} className="cursor-pointer hover:text-brand-teal transition-colors" onClick={onNavigateLinkedIn} />
                   <Facebook size={20} className="cursor-pointer hover:text-brand-teal transition-colors" onClick={onNavigateFacebook} />
@@ -154,43 +156,43 @@ const Footer: React.FC<FooterProps> = ({
 
           {/* Links 1 */}
           <div>
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">SECODI</h4>
+            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.secodi}</h4>
             <ul className="text-sm space-y-4 text-brand-white/70">
-              <li><button onClick={onNavigateCatalog} className="hover:text-brand-teal transition-colors text-left tracking-tight">Produits</button></li>
-              <li><button onClick={onNavigateBrands} className="hover:text-brand-teal transition-colors text-left tracking-tight">Marques</button></li>
-              <li><button onClick={onNavigateServices} className="hover:text-brand-teal transition-colors text-left tracking-tight">Services</button></li>
-              <li><button onClick={onNavigateSupports} className="hover:text-brand-teal transition-colors text-left tracking-tight">Nos supports</button></li>
-              <li><button onClick={onNavigateContact} className="hover:text-brand-teal transition-colors text-left tracking-tight">Contact</button></li>
-              <li><button onClick={onNavigateRecrutement} className="hover:text-brand-teal transition-colors text-left tracking-tight">Recrutement</button></li>
+              <li><button onClick={onNavigateCatalog} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.products}</button></li>
+              <li><button onClick={onNavigateBrands} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.brands}</button></li>
+              <li><button onClick={onNavigateServices} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.services}</button></li>
+              <li><button onClick={onNavigateSupports} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.ourSupports}</button></li>
+              <li><button onClick={onNavigateContact} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.contact}</button></li>
+              <li><button onClick={onNavigateRecrutement} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.recruitment}</button></li>
             </ul>
           </div>
 
           {/* Links 2 */}
           <div>
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">Service client</h4>
+            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.customerService}</h4>
             <ul className="text-sm space-y-4 text-brand-white/70">
-              <li><button onClick={onNavigateDashboard} className="hover:text-brand-teal transition-colors text-left tracking-tight">Mon compte</button></li>
-              <li><button onClick={onNavigateTracking} className="hover:text-brand-teal transition-colors text-left tracking-tight">Suivi de commande</button></li>
-              <li><button onClick={onNavigateQuotes} className="hover:text-brand-teal transition-colors text-left tracking-tight">Mes devis</button></li>
-              <li><button onClick={onNavigateFAQ} className="hover:text-brand-teal transition-colors text-left tracking-tight">FAQ</button></li>
-              <li><button onClick={onNavigateShipping} className="hover:text-brand-teal transition-colors text-left tracking-tight">Livraison</button></li>
+              <li><button onClick={onNavigateDashboard} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.myAccount}</button></li>
+              <li><button onClick={onNavigateTracking} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.orderTracking}</button></li>
+              <li><button onClick={onNavigateQuotes} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.myQuotes}</button></li>
+              <li><button onClick={onNavigateFAQ} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.faq}</button></li>
+              <li><button onClick={onNavigateShipping} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.shipping}</button></li>
             </ul>
           </div>
 
           {/* Links 3 */}
           <div>
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">À propos</h4>
+            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.about}</h4>
             <ul className="text-sm space-y-4 text-brand-white/70">
-              <li><button className="hover:text-brand-teal transition-colors text-left tracking-tight">Notre expertise</button></li>
-              <li><button className="hover:text-brand-teal transition-colors text-left tracking-tight">Nos ateliers</button></li>
-              <li><button className="hover:text-brand-teal transition-colors text-left tracking-tight">Engagement qualité</button></li>
+              <li><button className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.ourExpertise}</button></li>
+              <li><button className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.ourWorkshops}</button></li>
+              <li><button className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.qualityCommitment}</button></li>
               <li><button onClick={onNavigateFetisGroup} className="hover:text-brand-teal transition-colors text-left tracking-tight">Fetis Group</button></li>
             </ul>
           </div>
 
           {/* Newsletter */}
           <div className="col-span-1">
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">Newsletter</h4>
+            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.newsletter}</h4>
             <div className="relative mb-4">
               <input
                 type="email"
@@ -203,7 +205,7 @@ const Footer: React.FC<FooterProps> = ({
                   }
                 }}
                 onKeyDown={(e) => e.key === 'Enter' && handleNewsletterSubmit()}
-                placeholder="Votre e-mail"
+                placeholder={t.footerSection.yourEmail}
                 disabled={newsletterStatus === 'loading' || newsletterStatus === 'success'}
                 className="w-full bg-brand-white rounded-lg h-12 px-4 text-brand-blue text-sm outline-none placeholder-brand-gray disabled:opacity-50"
               />
@@ -227,7 +229,7 @@ const Footer: React.FC<FooterProps> = ({
               </p>
             )}
             <p className="text-[11px] text-brand-white opacity-40 leading-relaxed uppercase">
-              En vous abonnant, vous acceptez notre politique de confidentialité
+              {t.footerSection.privacyNotice}
             </p>
           </div>
         </div>
@@ -246,11 +248,11 @@ const Footer: React.FC<FooterProps> = ({
 
         {/* Legal Bar */}
         <div className="max-w-7xl mx-auto px-4 mt-8 pt-8 flex flex-col md:flex-row justify-between text-[11px] text-brand-white opacity-70">
-          <span className="uppercase">© 2025 SECODI Hydraulique & Transmission. Tous droits réservés</span>
+          <span className="uppercase">© 2025 SECODI Hydraulique & Transmission. {t.footerSection.allRightsReserved}</span>
           <div className="flex space-x-6 mt-4 md:mt-0 uppercase">
-            <a href="#" className="hover:text-brand-teal transition-colors">Politique de confidentialité</a>
-            <a href="#" className="hover:text-brand-teal transition-colors">Conditions d'utilisation</a>
-            <a href="#" className="hover:text-brand-teal transition-colors">Paramètres des cookies</a>
+            <a href="#" className="hover:text-brand-teal transition-colors">{t.footerSection.privacyPolicy}</a>
+            <a href="#" className="hover:text-brand-teal transition-colors">{t.footerSection.termsOfUse}</a>
+            <a href="#" className="hover:text-brand-teal transition-colors">{t.footerSection.cookieSettings}</a>
           </div>
         </div>
       </div>

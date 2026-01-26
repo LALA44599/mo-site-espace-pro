@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Plus } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ServicesProps {
   onNavigateRepairRequest?: () => void;
@@ -8,11 +9,20 @@ interface ServicesProps {
 }
 
 const Services: React.FC<ServicesProps> = ({ onNavigateRepairRequest, onNavigateProcess }) => {
+  const { t } = useLanguage();
+
+  const serviceItems = [
+    { title: t.services.expertise, desc: t.services.expertiseDesc },
+    { title: t.services.fastProcessing, desc: t.services.fastProcessingDesc },
+    { title: t.services.delivery, desc: t.services.deliveryDesc },
+    { title: t.services.multiBrand, desc: t.services.multiBrandDesc }
+  ];
+
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       {/* Harmonized Header - Removed 'Voir tout' button */}
       <div className="relative flex items-center justify-center border-b border-brand-light-gray pb-3 mb-16">
-        <h2 className="text-[20px] font-black text-brand-black tracking-tight uppercase">Nos services</h2>
+        <h2 className="text-[20px] font-black text-brand-black tracking-tight uppercase">{t.services.title}</h2>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-12 lg:items-stretch">
@@ -28,19 +38,14 @@ const Services: React.FC<ServicesProps> = ({ onNavigateRepairRequest, onNavigate
         {/* Right Content */}
         <div className="lg:w-1/2 flex flex-col justify-center">
           <h3 className="text-3xl font-black text-brand-black mb-6 leading-tight tracking-tight uppercase">
-            Des réparations traçables, conformes et garanties.
+            {t.services.mainTitle}
           </h3>
           <p className="text-brand-gray mb-8 font-medium leading-relaxed">
-            Nos ateliers sont certifiés par les plus grands fabricants. Chaque réparation est documentée, testée et livrée avec un rapport de qualité complet pour assurer la pérennité de vos installations.
+            {t.services.mainDesc}
           </p>
-          
+
           <div className="space-y-6 mb-10">
-            {[
-              { title: 'Expertise complète', desc: 'Du diagnostic aux bancs de tests hydrauliques de pointe.' },
-              { title: 'Délais de traitement rapides', desc: 'Processus optimisés pour limiter l\'immobilisation de vos machines.' },
-              { title: 'Livraison & Logistique', desc: 'Envoi et expédition pro pour vos composants réparés.' },
-              { title: 'Multi-marques', desc: 'Intervention sur les plus grandes marques du marché.' }
-            ].map((item, idx) => (
+            {serviceItems.map((item, idx) => (
               <div key={idx} className="flex gap-4 items-start">
                 <div className="flex-shrink-0 mt-0.5">
                   {/* Blue rounded square with 5px radius and Plus icon */}
@@ -61,13 +66,13 @@ const Services: React.FC<ServicesProps> = ({ onNavigateRepairRequest, onNavigate
               onClick={onNavigateRepairRequest}
               className="bg-brand-teal text-white px-8 py-3.5 rounded-[5px] text-[12px] font-black tracking-widest hover:bg-brand-blue transition-all shadow-lg"
             >
-              Demander une réparation
+              {t.services.repairRequest}
             </button>
             <button
               onClick={onNavigateProcess}
               className="border-2 border-brand-teal text-brand-teal px-8 py-3.5 rounded-[5px] text-[12px] font-black tracking-widest hover:bg-brand-teal hover:text-white transition-all"
             >
-              Voir notre processus
+              {t.services.seeProcess}
             </button>
           </div>
         </div>

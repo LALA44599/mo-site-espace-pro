@@ -3,6 +3,7 @@ import React from 'react';
 import { PRODUCTS } from '../constants';
 import { Heart, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Product } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ProductSectionProps {
   onProductClick?: (productId: string) => void;
@@ -23,19 +24,20 @@ const ProductSection: React.FC<ProductSectionProps> = ({
   isLoggedIn = false,
   onAddToCart
 }) => {
+  const { t } = useLanguage();
   const featuredProducts = PRODUCTS.slice(0, 5);
 
   return (
     <section className="bg-brand-white py-16">
       <div className="max-w-7xl mx-auto px-4">
         <div className="relative flex items-center justify-center border-b border-brand-light-gray pb-3 mb-12">
-          <h2 className="text-[20px] font-black text-brand-black tracking-tight uppercase">Nouveaux produits</h2>
+          <h2 className="text-[20px] font-black text-brand-black tracking-tight uppercase">{t.productSection.newProducts}</h2>
           <div className="absolute right-0 bottom-3">
             <button
               onClick={onSeeAll}
               className="text-[13px] font-bold text-brand-black hover:text-brand-teal transition-colors uppercase flex items-center gap-1"
             >
-              Voir tout →
+              {t.productSection.seeAll} →
             </button>
           </div>
         </div>
@@ -65,10 +67,10 @@ const ProductSection: React.FC<ProductSectionProps> = ({
 
                   <div className="flex flex-col items-center gap-0.5 mb-4">
                     <p className="text-[10px] text-brand-gray font-medium">
-                      Absolu : <span className="text-brand-black font-bold">{product.absolute}</span>
+                      {t.productSection.absolute} : <span className="text-brand-black font-bold">{product.absolute}</span>
                     </p>
                     <p className="text-[10px] text-brand-gray font-medium">
-                      Fournisseur : <span className="text-brand-black font-bold">{product.brand}</span>
+                      {t.productSection.supplier} : <span className="text-brand-black font-bold">{product.brand}</span>
                     </p>
                     {isLoggedIn && (
                       <p className="text-[10px] text-brand-blue font-bold mt-0.5 bg-brand-blue/5 px-2 py-0.5 rounded">
@@ -86,19 +88,19 @@ const ProductSection: React.FC<ProductSectionProps> = ({
                         {product.stock && product.stock > 0 ? (
                           <>
                             <CheckCircle2 size={12} />
-                            En stock
+                            {t.productSection.inStock}
                           </>
                         ) : (
                           <>
                             <AlertCircle size={12} />
-                            Sur commande
+                            {t.productSection.onOrder}
                           </>
                         )}
                       </div>
                     </div>
                   ) : (
                     <div className="mb-4 text-center">
-                      <p className="text-[11px] text-brand-gray">Connectez-vous pour voir le prix</p>
+                      <p className="text-[11px] text-brand-gray">{t.productSection.loginToSeePrice}</p>
                     </div>
                   )}
 
@@ -113,7 +115,7 @@ const ProductSection: React.FC<ProductSectionProps> = ({
                     }}
                     className="w-full bg-brand-teal text-brand-white py-3 rounded-[5px] text-[11px] font-bold hover:bg-brand-blue transition-all mt-auto shadow-sm tracking-wide uppercase"
                   >
-                    {isLoggedIn ? 'Ajouter au panier' : 'Voir le tarif'}
+                    {isLoggedIn ? t.productSection.addToCart : t.productSection.seePrice}
                   </button>
                 </div>
               </div>

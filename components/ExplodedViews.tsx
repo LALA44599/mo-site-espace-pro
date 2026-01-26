@@ -21,7 +21,7 @@ const ExplodedViews: React.FC = () => {
           <div 
             className="absolute inset-0 bg-cover bg-center z-0"
             style={{ 
-              backgroundImage: "url('https://images.unsplash.com/photo-1581092325277-e27520d6f22e?auto=format&fit=crop&q=80&w=1600')",
+              backgroundImage: "url('/images/exploded-view-hero.png')",
               filter: 'brightness(0.4) contrast(1.1)'
             }}
           />
@@ -127,18 +127,7 @@ const ExplodedViews: React.FC = () => {
             <div className="flex flex-col lg:flex-row gap-16 items-center">
               <div className="lg:w-1/2 relative bg-gray-50 rounded-[12px] p-12 flex items-center justify-center border border-gray-100 shadow-inner group">
                 <div className="w-full aspect-[4/3] bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden flex items-center justify-center relative p-10">
-                   <div className="w-full h-full border-2 border-dashed border-gray-200 rounded flex flex-col items-center justify-center text-center p-6">
-                      <span className="text-[10px] font-black text-gray-300 uppercase mb-3 tracking-widest">IT ECHNICAL IDENTIFICATION</span>
-                      <div className="text-4xl font-black text-gray-900 mb-3 uppercase tracking-[0.2em] flex items-center gap-6">
-                        SATE
-                        <div className="w-8 h-8 rounded-full bg-brand-blue text-white text-[12px] flex items-center justify-center shadow-lg ring-4 ring-brand-blue/10 animate-pulse font-black">1</div>
-                      </div>
-                      <div className="text-4xl font-black text-gray-900 mb-5 uppercase tracking-[0.2em] flex items-center gap-6">
-                        ARTE
-                        <div className="w-8 h-8 rounded-full bg-brand-blue text-white text-[12px] flex items-center justify-center shadow-lg ring-4 ring-brand-blue/10 animate-pulse font-black">2</div>
-                      </div>
-                      <span className="text-[14px] font-bold text-gray-400 tracking-tighter uppercase">Original Equipment Part</span>
-                   </div>
+                   <img src="/images/plaque-carraro.png" alt="Plaque d'identification Carraro" className="max-w-full max-h-full object-contain" />
                 </div>
                 {/* Decorative Elements */}
                 <div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-brand-teal/30" />

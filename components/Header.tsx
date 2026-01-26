@@ -5,6 +5,20 @@ import LoginPopup from './LoginPopup';
 import WishlistPopup from './WishlistPopup';
 import CartOverviewPopup from './CartOverviewPopup';
 import { Product, CartItem } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
+
+// Liste des marques disponibles pour la recherche
+const ALL_BRANDS = [
+  { name: 'Bosch Rexroth', logo: '/assets/logo-bosch-rexroth.png', category: 'Hydraulique' },
+  { name: 'Hydac', logo: '/assets/logo-hydraulique.png', category: 'Hydraulique' },
+  { name: 'Donaldson', logo: '/assets/logo-donaldson.png', category: 'Hydraulique' },
+  { name: 'Parker', logo: 'https://www.secodi.fr/images/logo_parker.png', category: 'Hydraulique' },
+  { name: 'Danfoss', logo: 'https://www.secodi.fr/images/logo_danfoss.png', category: 'Hydraulique' },
+  { name: 'Perkins', logo: 'https://www.secodi.fr/images/logo_perkins.png', category: 'Moteurs' },
+  { name: 'Carraro', logo: '/assets/logo-carraro.png', category: 'Transmission' },
+  { name: 'Allison', logo: '/assets/logo-transmission.png', category: 'Transmission' },
+  { name: 'Dana', logo: '/assets/dana-promo.png', category: 'Transmission' },
+];
 
 interface HeaderProps {
   isLoggedIn: boolean;
@@ -15,6 +29,7 @@ interface HeaderProps {
   onNavigateHome: () => void;
   onNavigateCheckout: () => void;
   onNavigateBrands: () => void;
+  onNavigateToBrand: (brandName: string) => void;
   onNavigateServices: () => void;
   onNavigateSupports: () => void;
   onNavigatePumpDefinition: () => void;
@@ -45,6 +60,7 @@ const Header: React.FC<HeaderProps> = ({
   onNavigateHome,
   onNavigateCheckout,
   onNavigateBrands,
+  onNavigateToBrand,
   onNavigateServices,
   onNavigateSupports,
   onNavigatePumpDefinition,
@@ -65,13 +81,24 @@ const Header: React.FC<HeaderProps> = ({
   cartItems,
   onRemoveFromCart
 }) => {
+  const { language, setLanguage, t } = useLanguage();
   const [activePopup, setActivePopup] = useState<'login' | 'supports' | 'wishlist' | 'cart' | 'pieces' | 'quotes' | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const supportsRef = useRef<HTMLDivElement>(null);
   const wishlistRef = useRef<HTMLDivElement>(null);
   const cartRef = useRef<HTMLDivElement>(null);
   const piecesRef = useRef<HTMLDivElement>(null);
   const quotesRef = useRef<HTMLDivElement>(null);
+
+  // Filtrer les marques en fonction de la recherche (commence par)
+  const filteredBrands = searchQuery.length >= 1
+    ? ALL_BRANDS.filter(brand =>
+        brand.name.toLowerCase().startsWith(searchQuery.toLowerCase())
+      )
+    : [];
 
   useEffect(() => {
     if (forceLoginOpen && !isLoggedIn) {
@@ -102,10 +129,20 @@ const Header: React.FC<HeaderProps> = ({
       if (activePopup === 'quotes' && quotesRef.current && !quotesRef.current.contains(target)) {
         setActivePopup(null);
       }
+      // Fermer les résultats de recherche si clic en dehors
+      if (searchRef.current && !searchRef.current.contains(target)) {
+        setShowSearchResults(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [activePopup, forceLoginOpen, onCloseLoginForce]);
+
+  const handleBrandClick = (brandName: string) => {
+    setSearchQuery('');
+    setShowSearchResults(false);
+    onNavigateToBrand(brandName);
+  };
 
   const handleHeartClick = () => {
     if (!isLoggedIn) {
@@ -153,8 +190,18 @@ const Header: React.FC<HeaderProps> = ({
       {/* Top Utility Bar */}
       <div className="bg-brand-blue w-full h-10 border-b border-white/20">
         <div className="max-w-7xl mx-auto px-4 h-full flex justify-end items-center space-x-4 text-brand-white text-[12px] font-medium">
-          <div className="cursor-pointer hover:text-brand-teal"><span>FR</span></div>
-          <div className="cursor-pointer hover:text-brand-teal"><span>EN</span></div>
+          <div
+            className={`cursor-pointer transition-colors ${language === 'fr' ? 'text-brand-teal font-bold' : 'hover:text-brand-teal'}`}
+            onClick={() => setLanguage('fr')}
+          >
+            <span>FR</span>
+          </div>
+          <div
+            className={`cursor-pointer transition-colors ${language === 'en' ? 'text-brand-teal font-bold' : 'hover:text-brand-teal'}`}
+            onClick={() => setLanguage('en')}
+          >
+            <span>EN</span>
+          </div>
         </div>
       </div>
 
@@ -165,13 +212,74 @@ const Header: React.FC<HeaderProps> = ({
             <img src="/assets/logo-secodi-new.png" alt="Secodi" className="h-11 w-auto" />
           </div>
 
-          <div className="flex-1 max-w-3xl bg-brand-white rounded-md h-12 flex items-center px-4 shadow-sm overflow-hidden">
-            <input
-              type="text"
-              placeholder="Recherche par produits, par marques, par références"
-              className="flex-1 outline-none text-[14px] text-brand-black placeholder-brand-gray/60"
-            />
-            <div className="text-brand-black p-2 cursor-pointer hover:text-brand-teal transition-colors"><Search size={22} /></div>
+          <div ref={searchRef} className="flex-1 max-w-3xl relative">
+            <div className="bg-brand-white rounded-md h-12 flex items-center px-4 shadow-sm overflow-hidden">
+              <input
+                type="text"
+                placeholder={t.header.search}
+                className="flex-1 outline-none text-[14px] text-brand-black placeholder-brand-gray/60"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowSearchResults(e.target.value.length >= 1);
+                }}
+                onFocus={() => searchQuery.length >= 1 && setShowSearchResults(true)}
+              />
+              <div className="text-brand-black p-2 cursor-pointer hover:text-brand-teal transition-colors"><Search size={22} /></div>
+            </div>
+
+            {/* Dropdown des résultats de recherche */}
+            {showSearchResults && filteredBrands.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-brand-light-gray rounded-lg shadow-xl z-[300] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="px-4 py-2 bg-gray-50 border-b border-brand-light-gray">
+                  <span className="text-[11px] font-bold text-brand-gray uppercase tracking-wider">{t.header.matchingBrands}</span>
+                </div>
+                <div className="max-h-[300px] overflow-y-auto">
+                  {filteredBrands.map((brand, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleBrandClick(brand.name)}
+                      className="w-full flex items-center gap-4 px-4 py-3 hover:bg-brand-light-gray transition-colors text-left group"
+                    >
+                      <div className="w-12 h-8 bg-white rounded border border-gray-100 flex items-center justify-center p-1">
+                        <img
+                          src={brand.logo}
+                          alt={brand.name}
+                          className="max-w-full max-h-full object-contain"
+                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-[13px] font-bold text-brand-black group-hover:text-brand-teal transition-colors">{brand.name}</p>
+                        <p className="text-[10px] text-brand-gray">{brand.category}</p>
+                      </div>
+                      <ArrowRight size={16} className="text-brand-gray group-hover:text-brand-teal transition-colors" />
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => { onNavigateBrands(); setShowSearchResults(false); setSearchQuery(''); }}
+                  className="w-full px-4 py-3 bg-gray-50 border-t border-brand-light-gray text-[12px] font-bold text-brand-blue hover:bg-brand-light-gray transition-colors flex items-center justify-center gap-2"
+                >
+                  {t.header.viewAllBrands} <ArrowRight size={14} />
+                </button>
+              </div>
+            )}
+
+            {/* Message si pas de résultats */}
+            {showSearchResults && searchQuery.length >= 1 && filteredBrands.length === 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-brand-light-gray rounded-lg shadow-xl z-[300] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="px-4 py-6 text-center">
+                  <p className="text-[13px] text-brand-gray mb-2">{t.header.noBrandFound} "{searchQuery}"</p>
+                  <button
+                    onClick={() => { onNavigateBrands(); setShowSearchResults(false); setSearchQuery(''); }}
+                    className="text-[12px] font-bold text-brand-teal hover:underline"
+                  >
+                    {t.header.viewAllBrands}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center space-x-5 text-brand-white">
@@ -180,8 +288,8 @@ const Header: React.FC<HeaderProps> = ({
                 <User size={20} />
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] opacity-80 leading-none">Compte</span>
-                <span className="text-[13px] font-bold leading-tight group-hover:text-brand-teal transition-colors">{isLoggedIn ? 'Mon espace' : 'Connexion'}</span>
+                <span className="text-[10px] opacity-80 leading-none">{t.header.myAccount}</span>
+                <span className="text-[13px] font-bold leading-tight group-hover:text-brand-teal transition-colors">{isLoggedIn ? t.header.myAccount : t.header.login}</span>
               </div>
               {activePopup === 'login' && !isLoggedIn && (
                 <div className="z-[200] absolute top-[110%] right-0">
@@ -330,13 +438,13 @@ const Header: React.FC<HeaderProps> = ({
 
             <div className="flex items-center h-full pl-6 space-x-8">
               <button onClick={onNavigateHome} className={`flex items-center gap-1 hover:text-brand-teal transition-colors ${activeView === 'home' ? 'text-brand-blue' : ''}`}>
-                <span>Accueil</span>
+                <span>{t.common.home}</span>
               </button>
               <button onClick={onNavigateBrands} className={`flex items-center gap-1 hover:text-brand-teal transition-colors ${activeView === 'brands' ? 'text-brand-blue' : ''}`}>
-                <span>Marques</span>
+                <span>{t.header.brands}</span>
               </button>
               <button onClick={onNavigateServices} className={`flex items-center gap-1 hover:text-brand-teal transition-colors ${activeView === 'services' ? 'text-brand-blue' : ''}`}>
-                <span>Services</span>
+                <span>{t.services.title}</span>
               </button>
               <div ref={supportsRef} className="relative h-full flex items-center">
                 <button
@@ -344,7 +452,7 @@ const Header: React.FC<HeaderProps> = ({
                   onDoubleClick={() => { onNavigateSupports(); setActivePopup(null); }}
                   className={`flex items-center gap-1 hover:text-brand-teal transition-colors ${activePopup === 'supports' || activeView === 'pump-definition' || activeView === 'repair-request' || activeView === 'cylinder-repair-request' || activeView === 'exploded-views' || activeView === 'supports' ? 'text-brand-blue' : ''}`}
                 >
-                  <span>Nos supports</span><ChevronDown size={14} className={`transition-transform duration-200 ${activePopup === 'supports' ? 'rotate-180' : ''}`} />
+                  <span>{t.header.supports}</span><ChevronDown size={14} className={`transition-transform duration-200 ${activePopup === 'supports' ? 'rotate-180' : ''}`} />
                 </button>
                 {activePopup === 'supports' && (
                   <div className="absolute top-full left-0 w-64 bg-white border border-brand-light-gray shadow-xl rounded-b-md py-2 animate-in fade-in slide-in-from-top-2 duration-200 z-[200]">
@@ -368,7 +476,7 @@ const Header: React.FC<HeaderProps> = ({
                   </div>
                 )}
               </div>
-              <button onClick={onNavigateContact} className={`hover:text-brand-teal transition-colors ${activeView === 'contact' ? 'text-brand-blue' : ''}`}>Contact</button>
+              <button onClick={onNavigateContact} className={`hover:text-brand-teal transition-colors ${activeView === 'contact' ? 'text-brand-blue' : ''}`}>{t.header.contact}</button>
             </div>
           </nav>
 

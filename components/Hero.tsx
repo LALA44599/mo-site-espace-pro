@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface HeroProps {
   onNavigateCatalog?: () => void;
@@ -9,6 +10,7 @@ interface HeroProps {
 }
 
 const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLoggedIn = false }) => {
+  const { t } = useLanguage();
   const [currentSlide, setCurrentSlide] = useState(0);
 
   // Bannières disponibles (la bannière "Créer un compte" n'est visible que si non connecté)
@@ -17,9 +19,9 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
       id: 1,
       type: 'expertise',
       bgColor: 'bg-[#f6f8fb]',
-      title: "L'expertise moteur, hydraulique et transmission au services de vos performances",
-      description: "SECODI accompagne les professionnels de la mobility off-road : fournitures, réparation certifiée et support technique.",
-      buttonText: "Voir tous les produits",
+      title: t.hero.slide1Title,
+      description: t.hero.slide1Desc,
+      buttonText: t.hero.slide1Button,
       buttonAction: onNavigateCatalog,
       image: "/assets/hero-main.png",
       imageFallback: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=800"
@@ -28,9 +30,9 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
       id: 2,
       type: 'promo',
       bgColor: 'bg-gradient-to-r from-brand-teal to-brand-blue',
-      title: "Promotions Exclusives Web",
-      description: "Profitez de -5% sur toute notre gamme de pièces DANA et pompes hydrauliques. Offre limitée valable jusqu'à fin du mois.",
-      buttonText: "Découvrir les offres",
+      title: t.hero.slide2Title,
+      description: t.hero.slide2Desc,
+      buttonText: t.hero.slide2Button,
       buttonAction: onNavigateCatalog,
       image: "/assets/hero-promo-image.png",
       badge: "-5%",
@@ -40,9 +42,9 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
       id: 3,
       type: 'register',
       bgColor: 'bg-gradient-to-r from-brand-blue to-indigo-600',
-      title: "Rejoignez notre réseau de professionnels",
-      description: "Créez votre compte professionnel et bénéficiez d'avantages exclusifs : tarifs préférentiels, support technique dédié, livraison prioritaire.",
-      buttonText: "Créer mon compte professionnel",
+      title: t.hero.slide3Title,
+      description: t.hero.slide3Desc,
+      buttonText: t.hero.slide3Button,
       buttonAction: onNavigateRegister,
       image: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&q=80&w=800",
       textColor: 'text-white',
@@ -128,10 +130,10 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
           <div className="bg-[#8eb2d1] rounded-[10px] p-10 flex-1 relative overflow-hidden flex flex-col justify-center cursor-pointer group" onClick={onNavigateCatalog}>
             <div className="absolute top-4 right-4 bg-brand-blue text-brand-white text-[10px] font-black px-3 py-1 rounded">5% Off</div>
             <div className="relative z-10">
-              <span className="text-[10px] font-black text-brand-black tracking-[0.2em] uppercase block mb-2">EXCLU WEB</span>
-              <h3 className="text-[20px] font-black text-brand-blue mb-8 leading-tight">Sur les pièces DANA</h3>
+              <span className="text-[10px] font-black text-brand-black tracking-[0.2em] uppercase block mb-2">{t.hero.webExclusive}</span>
+              <h3 className="text-[20px] font-black text-brand-blue mb-8 leading-tight">{t.hero.onPumps}<br />DANA</h3>
               <button className="bg-brand-teal text-brand-white px-10 py-4 rounded-[5px] text-[13px] font-bold inline-flex items-center justify-center gap-2 group-hover:bg-brand-blue transition-colors shadow-lg tracking-wider">
-                Commander <ArrowRight size={16} />
+                {t.hero.order} <ArrowRight size={16} />
               </button>
             </div>
             <img src="/assets/dana-promo.png" className="absolute right-[-20px] bottom-[-10px] w-[55%] object-contain" alt="DANA" />
@@ -147,10 +149,10 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
             </div>
 
             <div className="relative z-10">
-              <span className="text-[10px] font-black text-brand-black tracking-[0.2em] uppercase block mb-2">EXCLU WEB</span>
-              <h3 className="text-[20px] font-black text-brand-blue mb-8 leading-tight">Sur les pompes hydrauliques</h3>
+              <span className="text-[10px] font-black text-brand-black tracking-[0.2em] uppercase block mb-2">{t.hero.webExclusive}</span>
+              <h3 className="text-[20px] font-black text-brand-blue mb-8 leading-tight">{t.hero.onPumps}<br />{t.hero.hydraulic}</h3>
               <button className="bg-brand-teal text-brand-white px-10 py-4 rounded-[5px] text-[13px] font-bold inline-flex items-center justify-center gap-2 group-hover:bg-brand-blue transition-colors shadow-lg tracking-wider">
-                Commander <ArrowRight size={16} />
+                {t.hero.order} <ArrowRight size={16} />
               </button>
             </div>
 

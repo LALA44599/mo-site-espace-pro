@@ -114,6 +114,11 @@ const App: React.FC = () => {
   };
   const navigateToCheckout = () => { setView('checkout'); window.scrollTo(0, 0); };
   const navigateToBrands = () => { setView('brands'); window.scrollTo(0, 0); };
+  const navigateToBrand = (brandName: string) => {
+    setSelectedBrand(brandName);
+    setView('catalog');
+    window.scrollTo(0, 0);
+  };
   const navigateToServices = () => { setView('services'); window.scrollTo(0, 0); };
   const navigateToPumpDefinition = () => { setView('pump-definition'); window.scrollTo(0, 0); };
   const navigateToRepairRequest = () => { setView('repair-request'); window.scrollTo(0, 0); };
@@ -194,6 +199,7 @@ const App: React.FC = () => {
         onNavigateHome={navigateToHome}
         onNavigateCheckout={navigateToCheckout}
         onNavigateBrands={navigateToBrands}
+        onNavigateToBrand={navigateToBrand}
         onNavigateServices={navigateToServices}
         onNavigateSupports={navigateToSupports}
         onNavigatePumpDefinition={navigateToPumpDefinition}

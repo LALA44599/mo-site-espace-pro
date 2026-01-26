@@ -453,9 +453,9 @@ const Checkout: React.FC<CheckoutProps> = ({
                               <div className="flex-1">
                                 <h3 className="text-[13px] font-black text-gray-900 mb-1 cursor-pointer hover:text-brand-blue uppercase" onClick={() => onProductClick?.(item.id)}>{item.name}</h3>
                                 <div className="text-[10px] text-gray-500 font-medium leading-snug">
-                                  Abedin : <span className="text-gray-900 font-bold">{item.absolute}</span><br />
+                                  Absolu : <span className="text-gray-900 font-bold">{item.absolute}</span><br />
                                   Fournisseur : <span className="text-gray-900 font-bold">{item.brand}</span><br />
-                                  GTINI : <span className="text-gray-900">{item.gtin}</span>
+                                  <span className="bg-brand-blue/10 px-1.5 py-0.5 rounded"><span className="text-brand-blue font-black">GTIN</span> : <span className="text-gray-900">{item.gtin}</span></span>
                                 </div>
                                 <div className="flex items-center gap-1.5 text-[10px] font-black mt-2">
                                   {item.stockStatus === 'in-stock' ? <span className="text-emerald-500 flex items-center gap-1 uppercase"><Circle size={8} fill="currentColor" /> En stock</span> :
@@ -502,9 +502,8 @@ const Checkout: React.FC<CheckoutProps> = ({
                     <button className="flex items-center gap-2 px-6 py-3 bg-gray-50 border border-gray-200 text-gray-600 rounded-lg text-[11px] font-black tracking-widest hover:bg-brand-blue hover:text-white transition-all group">
                       <RefreshCw size={16} className="group-hover:rotate-180 transition-transform duration-500" /> Mettre à jour le panier
                     </button>
-                    <div className="flex flex-wrap gap-4">
-                      <button className="flex items-center gap-2 px-6 py-3 bg-white border border-brand-blue text-brand-blue rounded-lg text-[11px] font-black tracking-widest hover:bg-brand-blue/5 transition-all"><Save size={16} /> Enregistrer son panier en devis</button>
-                      <button className="flex items-center gap-2 px-6 py-3 bg-white border border-brand-teal text-brand-teal rounded-lg text-[11px] font-black tracking-widest hover:bg-brand-teal/5 transition-all" onClick={generatePDF}><Printer size={16} /> Imprimer son panier en devis</button>
+                    <div className="flex gap-4">
+                      <button className="flex items-center gap-2 px-6 py-3 bg-white border border-brand-blue text-brand-blue rounded-lg text-[11px] font-black tracking-widest hover:bg-brand-blue/5 transition-all"><Save size={16} /> Transformer son panier en devis</button>
                     </div>
                   </>
                 )}
