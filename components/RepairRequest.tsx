@@ -14,6 +14,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { sendRepairRequestEmail } from '../services/emailService';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface RepairRequestProps {
   onNavigateHome?: () => void;
@@ -21,6 +22,7 @@ interface RepairRequestProps {
 }
 
 const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigateSupports }) => {
+  const { t } = useLanguage();
   const [isSending, setIsSending] = useState(false);
   const [formData, setFormData] = useState({
     societe: '', departement: '', tel: '', fax: '', service: '', demandeur: '', telContact: '', email: '',
@@ -344,7 +346,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                 onClick={onNavigateHome}
                 className="text-gray-500 hover:text-brand-blue transition-colors font-medium"
               >
-                Accueil
+                {t.repairRequest.home}
               </button>
             </li>
             <li>
@@ -355,14 +357,14 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                 onClick={onNavigateSupports}
                 className="text-gray-500 hover:text-brand-blue transition-colors font-medium"
               >
-                Nos supports
+                {t.repairRequest.ourSupports}
               </button>
             </li>
             <li>
               <ChevronRight size={14} className="text-gray-300" />
             </li>
             <li>
-              <span className="font-black text-brand-blue tracking-tight">Demande de réparation</span>
+              <span className="font-black text-brand-blue tracking-tight">{t.repairRequest.pageTitle}</span>
             </li>
           </ol>
         </nav>
@@ -374,26 +376,26 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
             {/* Informations Générales */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Informations Générales
+                {t.repairRequest.generalInfo}
               </div>
               <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
                 {[
-                  { label: 'Société', field: 'societe' },
-                  { label: 'Département', field: 'departement' },
-                  { label: 'Tel', field: 'tel' },
-                  { label: 'Fax', field: 'fax' },
-                  { label: 'Service', field: 'service' },
-                  { label: 'Demandeur', field: 'demandeur' },
-                  { label: 'Tel contact', field: 'telContact' },
-                  { label: 'E-mail', field: 'email' },
+                  { label: t.repairRequest.company, field: 'societe' },
+                  { label: t.repairRequest.department, field: 'departement' },
+                  { label: t.repairRequest.tel, field: 'tel' },
+                  { label: t.repairRequest.fax, field: 'fax' },
+                  { label: t.repairRequest.service, field: 'service' },
+                  { label: t.repairRequest.requester, field: 'demandeur' },
+                  { label: t.repairRequest.contactTel, field: 'telContact' },
+                  { label: t.repairRequest.email, field: 'email' },
                 ].map((item) => (
                   <div key={item.field}>
                     <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{item.label}</label>
-                    <input 
-                      type="text" 
-                      value={(formData as any)[item.field]} 
+                    <input
+                      type="text"
+                      value={(formData as any)[item.field]}
                       onChange={(e) => handleChange(item.field, e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal transition-all" 
+                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal transition-all"
                     />
                   </div>
                 ))}
@@ -403,30 +405,30 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
             {/* Détails du Composant */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Détails du Composant
+                {t.repairRequest.componentDetails}
               </div>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">Désignation composant</label>
+                  <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.componentDesignation}</label>
                   <input type="text" value={formData.designation} onChange={(e) => handleChange('designation', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">N° de série</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.serialNumber}</label>
                     <input type="text" value={formData.nSerie} onChange={(e) => handleChange('nSerie', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">Marque</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.brand}</label>
                     <input type="text" value={formData.marque} onChange={(e) => handleChange('marque', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">Temps de fonctionnement</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.operatingTime}</label>
                     <input type="text" value={formData.tempsFonctionnement} onChange={(e) => handleChange('tempsFonctionnement', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">Référence</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.reference}</label>
                     <input type="text" value={formData.reference} onChange={(e) => handleChange('reference', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
                   </div>
                 </div>
@@ -437,39 +439,39 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
             <div className="bg-[#5b9bd5]/20 border border-[#5b9bd5]/30 rounded-[10px] p-4 flex gap-3">
               <div className="text-[#5b9bd5] shrink-0 mt-0.5"><Info size={18} /></div>
               <p className="text-[11px] text-[#2c5282] leading-relaxed">
-                <strong>Information importante</strong><br />
-                Afin de réaliser un diagnostic précis de votre matériel et de recevoir l'offre de réparation. Merci de remplir ce document et de le joindre à l'envoi de votre matériel. Il sera plus rapidement identifié et donc traité en priorité.
+                <strong>{t.repairRequest.importantInfo}</strong><br />
+                {t.repairRequest.importantInfoText}
               </p>
             </div>
 
             {/* Ce composant est monté sur */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Ce composant est monté sur
+                {t.repairRequest.mountedOn}
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* Engin Agricole */}
                   <div className="space-y-4">
-                    <h3 className="text-[13px] font-black uppercase text-gray-900">ENGIN AGRICOLE</h3>
+                    <h3 className="text-[13px] font-black uppercase text-gray-900">{t.repairRequest.agriculturalEquipment}</h3>
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-tighter">MARQUE</label>
+                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-tighter">{t.repairRequest.brand}</label>
                       <input type="text" className="w-full h-8 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-tighter">MODELE</label>
+                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-tighter">{t.repairRequest.model}</label>
                       <input type="text" className="w-full h-8 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 mb-2 uppercase tracking-tighter">TYPE</label>
+                      <label className="block text-[10px] font-bold text-gray-400 mb-2 uppercase tracking-tighter">{t.repairRequest.type}</label>
                       <div className="grid grid-cols-2 gap-2">
-                        {['Tracteur', 'Télescopique', 'Moissonneuse batteuse', 'Ensileuse', 'Débroussailleuse', 'Désileuse', 'Faucheuse/conditionneuse', 'Mélangeuse'].map(t => (
-                          <label key={t} className="flex items-center gap-2 cursor-pointer group">
+                        {[t.repairRequest.tractor, t.repairRequest.telescopic, t.repairRequest.combineharvester, t.repairRequest.forager, t.repairRequest.brushcutter, t.repairRequest.silageUnloader, t.repairRequest.mowerConditioner, t.repairRequest.mixer].map(typeLabel => (
+                          <label key={typeLabel} className="flex items-center gap-2 cursor-pointer group">
                             <input type="radio" name="agri" className="hidden peer" />
                             <div className="w-3.5 h-3.5 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-brand-teal peer-checked:bg-brand-teal/10 transition-all">
                               <div className="w-1.5 h-1.5 rounded-full bg-brand-teal opacity-0 peer-checked:opacity-100" />
                             </div>
-                            <span className="text-[11px] text-gray-600 group-hover:text-brand-teal transition-colors">{t}</span>
+                            <span className="text-[11px] text-gray-600 group-hover:text-brand-teal transition-colors">{typeLabel}</span>
                           </label>
                         ))}
                       </div>
@@ -478,25 +480,25 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
 
                   {/* Engin TP */}
                   <div className="space-y-4">
-                    <h3 className="text-[13px] font-black uppercase text-gray-900">ENGIN TP</h3>
+                    <h3 className="text-[13px] font-black uppercase text-gray-900">{t.repairRequest.tpEquipment}</h3>
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-tighter">MARQUE</label>
+                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-tighter">{t.repairRequest.brand}</label>
                       <input type="text" className="w-full h-8 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-tighter">MODELE</label>
+                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-tighter">{t.repairRequest.model}</label>
                       <input type="text" className="w-full h-8 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 mb-2 uppercase tracking-tighter">TYPE</label>
+                      <label className="block text-[10px] font-bold text-gray-400 mb-2 uppercase tracking-tighter">{t.repairRequest.type}</label>
                       <div className="grid grid-cols-2 gap-2">
-                        {['Pelleteuse', 'Tractopelle', 'Chargeuse', 'Chariot élévateur', 'Mini pelle', 'Nacelle', 'Niveleuse'].map(t => (
-                          <label key={t} className="flex items-center gap-2 cursor-pointer group">
+                        {[t.repairRequest.excavator, t.repairRequest.backhoeLoader, t.repairRequest.loader, t.repairRequest.forklift, t.repairRequest.miniExcavator, t.repairRequest.aerialPlatform, t.repairRequest.grader].map(typeLabel => (
+                          <label key={typeLabel} className="flex items-center gap-2 cursor-pointer group">
                             <input type="radio" name="tp" className="hidden peer" />
                             <div className="w-3.5 h-3.5 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-brand-teal peer-checked:bg-brand-teal/10 transition-all">
                               <div className="w-1.5 h-1.5 rounded-full bg-brand-teal opacity-0 peer-checked:opacity-100" />
                             </div>
-                            <span className="text-[11px] text-gray-600 group-hover:text-brand-teal transition-colors">{t}</span>
+                            <span className="text-[11px] text-gray-600 group-hover:text-brand-teal transition-colors">{typeLabel}</span>
                           </label>
                         ))}
                       </div>
@@ -505,7 +507,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                 </div>
 
                 <div className="mt-8 flex items-center gap-4">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase shrink-0">Autres : Précisez</label>
+                  <label className="text-[11px] font-bold text-gray-400 uppercase shrink-0">{t.repairRequest.otherSpecify}</label>
                   <input type="text" className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                 </div>
               </div>
@@ -514,27 +516,27 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
             {/* Caractéristiques d'origine */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Caractéristiques d'origine
+                {t.repairRequest.originalSpecs}
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                   <div className="md:col-span-7 space-y-4">
                     <div className="flex items-center gap-3">
-                      <label className="w-40 text-[11px] font-bold text-gray-500 uppercase">Pression requise</label>
+                      <label className="w-40 text-[11px] font-bold text-gray-500 uppercase">{t.repairRequest.pressureRequired}</label>
                       <div className="flex-1 flex items-center gap-2">
                         <input type="text" className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                         <span className="text-[11px] font-bold text-gray-400">BAR</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <label className="w-40 text-[11px] font-bold text-gray-500 uppercase">Débit requis</label>
+                      <label className="w-40 text-[11px] font-bold text-gray-500 uppercase">{t.repairRequest.flowRequired}</label>
                       <div className="flex-1 flex items-center gap-2">
                         <input type="text" className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                         <span className="text-[11px] font-bold text-gray-400">L/min</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <label className="w-40 text-[11px] font-bold text-gray-500 uppercase leading-tight">Régime DA début de régulation</label>
+                      <label className="w-40 text-[11px] font-bold text-gray-500 uppercase leading-tight">{t.repairRequest.regulationSpeed}</label>
                       <div className="flex-1 flex items-center gap-2">
                         <input type="text" className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                         <span className="text-[11px] font-bold text-gray-400">tr/min</span>
@@ -542,14 +544,14 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-400 mb-1">Pression gavage</label>
+                        <label className="block text-[10px] font-bold text-gray-400 mb-1">{t.repairRequest.feedPressure}</label>
                         <div className="flex items-center gap-2">
                           <input type="text" className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
                           <span className="text-[9px] font-bold text-gray-400">BAR</span>
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-400 mb-1">Pression d'antenne</label>
+                        <label className="block text-[10px] font-bold text-gray-400 mb-1">{t.repairRequest.antennaPressure}</label>
                         <div className="flex items-center gap-2">
                           <input type="text" className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
                           <span className="text-[9px] font-bold text-gray-400">BAR</span>
@@ -558,14 +560,14 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-400 mb-1">Réglage soupapes HP</label>
+                        <label className="block text-[10px] font-bold text-gray-400 mb-1">{t.repairRequest.hpValveSettings}</label>
                         <div className="flex items-center gap-2">
                           <input type="text" className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
                           <span className="text-[9px] font-bold text-gray-400">BAR</span>
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-400 mb-1">Puissance</label>
+                        <label className="block text-[10px] font-bold text-gray-400 mb-1">{t.repairRequest.power}</label>
                         <div className="flex items-center gap-2">
                           <input type="text" className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
                           <span className="text-[9px] font-bold text-gray-400">KW</span>
@@ -573,13 +575,13 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                       </div>
                     </div>
                   </div>
-                  
+
                   {/* Upload Box */}
                   <div className="md:col-span-5 border-2 border-dashed border-gray-200 rounded-[10px] p-8 flex flex-col items-center justify-center text-center group cursor-pointer hover:border-brand-teal transition-all">
                     <UploadCloud className="text-brand-blue mb-4 group-hover:scale-110 transition-transform" size={40} />
-                    <p className="text-[13px] font-bold text-gray-900 mb-1 uppercase tracking-tight">Uploader votre schéma hydraulique</p>
-                    <p className="text-[10px] text-gray-400 mb-4 leading-tight">Fichiers PDF, JPG, PNG acceptés<br />(max 5MB)</p>
-                    <button className="bg-brand-blue text-white px-6 py-2 rounded-[4px] text-[11px] font-bold hover:bg-opacity-90 transition-all">Choisir un fichier</button>
+                    <p className="text-[13px] font-bold text-gray-900 mb-1 uppercase tracking-tight">{t.repairRequest.uploadSchema}</p>
+                    <p className="text-[10px] text-gray-400 mb-4 leading-tight">{t.repairRequest.fileAccepted}<br />(max 5MB)</p>
+                    <button className="bg-brand-blue text-white px-6 py-2 rounded-[4px] text-[11px] font-bold hover:bg-opacity-90 transition-all">{t.repairRequest.chooseFile}</button>
                   </div>
                 </div>
               </div>
@@ -588,15 +590,15 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
             {/* Défauts constatés */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Défauts constatés
+                {t.repairRequest.defectsFound}
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6">
-                  {['Fuite externe', 'Fuite interne', 'Perte de débit', 'Plus de marche avant', 'Bruit anormal', 'Perte de pression', 'Plus de marche arrière', 'Perte de puissance', 'Reste en pression'].map(def => (
+                  {[t.repairRequest.externalLeak, t.repairRequest.internalLeak, t.repairRequest.flowLoss, t.repairRequest.noForward, t.repairRequest.abnormalNoise, t.repairRequest.pressureLoss, t.repairRequest.noReverse, t.repairRequest.powerLoss, t.repairRequest.staysPressurized].map(def => (
                     <label key={def} className="flex items-center gap-2 cursor-pointer group">
-                      <input 
-                        type="checkbox" 
-                        className="hidden peer" 
+                      <input
+                        type="checkbox"
+                        className="hidden peer"
                         checked={formData.defauts.includes(def)}
                         onChange={() => handleDefautToggle(def)}
                       />
@@ -608,7 +610,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                   ))}
                 </div>
                 <div className="mt-8 flex items-center gap-4">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase shrink-0">Autre défaut :</label>
+                  <label className="text-[11px] font-bold text-gray-400 uppercase shrink-0">{t.repairRequest.otherDefect} :</label>
                   <input type="text" className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                 </div>
               </div>
@@ -618,15 +620,15 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
             <div className="bg-[#5b9bd5]/20 border border-[#5b9bd5]/30 rounded-[10px] p-4 flex gap-3">
               <div className="text-[#5b9bd5] shrink-0 mt-0.5"><Info size={18} /></div>
               <p className="text-[11px] text-[#2c5282] leading-relaxed">
-                <strong>Information importante</strong><br />
-                Si votre composant fait partie d'une transmission hydrostatique, merci d'envoyer l'ensemble complet (Pompe + Moteur)
+                <strong>{t.repairRequest.importantInfo}</strong><br />
+                {t.repairRequest.hydrostatic}
               </p>
             </div>
 
             {/* Adresse d'envoi */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Adresse d'envoi
+                {t.repairRequest.shippingAddress}
               </div>
               <div className="p-8 flex flex-col md:flex-row gap-8 items-start">
                 <div className="w-24 h-24 bg-gray-50 border border-gray-100 rounded-[10px] flex items-center justify-center text-brand-blue shrink-0">
@@ -638,7 +640,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                       <MapPin size={20} />
                     </div>
                     <div>
-                      <p className="text-[13px] font-bold text-gray-900 uppercase mb-1">Adresse d'expédition</p>
+                      <p className="text-[13px] font-bold text-gray-900 uppercase mb-1">{t.repairRequest.shippingAddressLabel}</p>
                       <p className="text-[12px] text-gray-500 leading-relaxed font-medium">
                         SECODI - Service Réparation<br />
                         23 Rue de La Goullanderie<br />
@@ -652,8 +654,8 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                       <Phone size={20} />
                     </div>
                     <div>
-                      <p className="text-[13px] font-bold text-gray-900 uppercase mb-1">Pour tout renseignement</p>
-                      <p className="text-[12px] text-gray-500 font-medium">Appelez le <span className="font-bold text-brand-blue">02.40.95.13.13</span> et demandez le service réparation.</p>
+                      <p className="text-[13px] font-bold text-gray-900 uppercase mb-1">{t.repairRequest.forInfo}</p>
+                      <p className="text-[12px] text-gray-500 font-medium">{t.repairRequest.callService} <span className="font-bold text-brand-blue">02.40.95.13.13</span> {t.repairRequest.askRepairService}</p>
                     </div>
                   </div>
                   <div className="flex gap-4">
@@ -661,7 +663,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                       <Mail size={20} />
                     </div>
                     <div>
-                      <p className="text-[13px] font-bold text-gray-900 uppercase mb-1">Contact Email</p>
+                      <p className="text-[13px] font-bold text-gray-900 uppercase mb-1">{t.repairRequest.emailContact}</p>
                       <a href="mailto:contact.ht@secodi.fr" className="text-[12px] text-brand-blue font-bold hover:underline">contact.ht@secodi.fr</a>
                     </div>
                   </div>
@@ -672,7 +674,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
             {/* Souhaitez vous un devis */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Souhaitez vous un devis ?
+                {t.repairRequest.wantQuote}
               </div>
               <div className="p-8 space-y-4">
                 <label className="flex items-center gap-3 p-4 bg-[#5b9bd5]/10 border border-[#5b9bd5]/20 rounded-lg cursor-pointer group">
@@ -680,14 +682,14 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                   <div className="w-4 h-4 rounded-full border border-[#5b9bd5] flex items-center justify-center peer-checked:bg-[#5b9bd5] transition-all">
                     <div className="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity" />
                   </div>
-                  <span className="text-[12px] font-bold text-gray-900 group-hover:text-brand-blue transition-colors">Oui, je souhaite un devis complémentaire.</span>
+                  <span className="text-[12px] font-bold text-gray-900 group-hover:text-brand-blue transition-colors">{t.repairRequest.yesQuote}</span>
                 </label>
                 <label className="flex items-center gap-3 p-4 hover:bg-gray-50 border border-gray-100 rounded-lg cursor-pointer group transition-all">
                   <input type="radio" name="devis" checked={formData.souhaitDevis === 'non'} onChange={() => handleChange('souhaitDevis', 'non')} className="hidden peer" />
                   <div className="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-[#5b9bd5] peer-checked:bg-[#5b9bd5] transition-all">
                     <div className="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity" />
                   </div>
-                  <span className="text-[12px] font-bold text-gray-400 group-hover:text-gray-900 transition-colors">Non, procéder directement à la réparation.</span>
+                  <span className="text-[12px] font-bold text-gray-400 group-hover:text-gray-900 transition-colors">{t.repairRequest.noQuote}</span>
                 </label>
               </div>
             </div>
@@ -699,14 +701,14 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                 className="flex items-center gap-2 px-6 py-3 bg-brand-teal text-white rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-[#38b19a] transition-all shadow-md"
               >
                 <FileDown size={18} />
-                Exporter / Imprimer
+                {t.repairRequest.exportPrint}
               </button>
               <button
                 onClick={resetForm}
                 className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-700 rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-gray-50 transition-all shadow-sm"
               >
                 <Trash2 size={18} />
-                Tout réinitialiser
+                {t.repairRequest.resetAll}
               </button>
               <button
                 onClick={sendRequest}
@@ -714,7 +716,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                 className="flex items-center gap-2 px-6 py-3 bg-brand-teal text-white rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-[#38b19a] transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
-                {isSending ? 'Envoi en cours...' : 'Envoyer ma demande de réparation'}
+                {isSending ? t.repairRequest.sending : t.repairRequest.sendRequest}
               </button>
             </div>
           </div>
@@ -722,47 +724,47 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
           {/* Right Recap Sidebar */}
           <aside className="lg:col-span-4 lg:sticky lg:top-6 lg:self-start">
             <div className="bg-[#f8fafc] rounded-[10px] p-5 space-y-4">
-              <h2 className="text-[18px] font-bold text-gray-900 mb-4">Récapitulatif</h2>
+              <h2 className="text-[18px] font-bold text-gray-900 mb-4">{t.repairRequest.summary}</h2>
 
               {/* Informations générales */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-2">Informations générales :</p>
-                <p className="text-[11px] text-gray-500">Société : {formData.societe || '—'}</p>
-                <p className="text-[11px] text-gray-500">Département : {formData.departement || '—'}</p>
-                <p className="text-[11px] text-gray-500">Téléphone : {formData.tel || '—'}</p>
-                <p className="text-[11px] text-gray-500">Demandeur : {formData.demandeur || '—'}</p>
-                <p className="text-[11px] text-gray-500">E-mail : {formData.email || '—'}</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-2">{t.repairRequest.generalInfoLabel}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.company} : {formData.societe || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.department} : {formData.departement || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.tel} : {formData.tel || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.requester} : {formData.demandeur || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.email} : {formData.email || '—'}</p>
               </div>
 
               {/* Détails du composant */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-2">Détails du composant :</p>
-                <p className="text-[11px] text-gray-500">Désignation : {formData.designation || '—'}</p>
-                <p className="text-[11px] text-gray-500">N° de série : {formData.nSerie || '—'}</p>
-                <p className="text-[11px] text-gray-500">Marque : {formData.marque || '—'}</p>
-                <p className="text-[11px] text-gray-500">Référence : {formData.reference || '—'}</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-2">{t.repairRequest.componentDetailsLabel}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.componentDesignation} : {formData.designation || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.serialNumber} : {formData.nSerie || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.brand} : {formData.marque || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.reference} : {formData.reference || '—'}</p>
               </div>
 
               {/* Composant monté sur */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-2">Composant monté sur :</p>
-                <p className="text-[11px] text-gray-500">Type : {formData.enginType === 'agricole' ? 'Engin agricole' : 'Engin TP'}</p>
-                <p className="text-[11px] text-gray-500">Marque : {formData.marqueEngin || '—'}</p>
-                <p className="text-[11px] text-gray-500">Modèle : {formData.modeleEngin || '—'}</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-2">{t.repairRequest.mountedOnLabel}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.type} : {formData.enginType === 'agricole' ? t.repairRequest.agriculturalEquipment : t.repairRequest.tpEquipment}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.brand} : {formData.marqueEngin || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.model} : {formData.modeleEngin || '—'}</p>
                 <p className="text-[11px] text-gray-500">{formData.agricoleType || formData.tpType || '—'}</p>
               </div>
 
               {/* Caractéristiques */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-2">Caractéristiques :</p>
-                <p className="text-[11px] text-gray-500">Pression : {formData.pressionRequise || '—'} Bar</p>
-                <p className="text-[11px] text-gray-500">Débit : {formData.debitRequis || '—'} L/min</p>
-                <p className="text-[11px] text-gray-500">Puissance : {formData.puissance || '—'} KW</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-2">{t.repairRequest.specsLabel}</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.pressure} : {formData.pressionRequise || '—'} Bar</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.flow} : {formData.debitRequis || '—'} L/min</p>
+                <p className="text-[11px] text-gray-500">{t.repairRequest.power} : {formData.puissance || '—'} KW</p>
               </div>
 
               {/* Défauts constatés */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-2">Défauts constatés :</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-2">{t.repairRequest.defectsLabel}</p>
                 {formData.defauts.length > 0 ? (
                   formData.defauts.map((defaut, i) => (
                     <p key={i} className="text-[11px] text-gray-500">• {defaut}</p>
@@ -776,10 +778,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
               {/* Note de bas */}
               <div className="text-center pt-2">
                 <p className="text-[10px] text-gray-400 leading-relaxed">
-                  Le récapitulatif se met à jour<br />
-                  automatiquement. Utilisez<br />
-                  « Exporter » pour imprimer ou sauvegarder<br />
-                  en PDF.
+                  {t.repairRequest.summaryNote}
                 </p>
               </div>
             </div>

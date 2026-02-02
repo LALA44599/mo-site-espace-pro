@@ -1,24 +1,26 @@
 
 import React, { useState } from 'react';
 import { Mail, Phone, Send, Heart, BadgeCheck } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface BrandsProps {
   onBrandClick?: (brandName: string) => void;
 }
 
 const Brands: React.FC<BrandsProps> = ({ onBrandClick }) => {
+  const { t } = useLanguage();
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const categories = [
     {
-      title: 'Transmission',
+      title: t.brands.transmission,
       brands: [
         { name: 'Carraro', logo: '/assets/logo-carraro.png', count: 42 },
         { name: 'Allison', logo: '/assets/logo-transmission.png', count: 92 },
       ]
     },
     {
-      title: 'Hydraulique',
+      title: t.brands.hydraulic,
       brands: [
         { name: 'Bosch', logo: '/assets/logo-bosch.png', count: 42 },
         { name: 'Hydac', logo: '/assets/logo-hydraulique.png', count: 56 },
@@ -30,7 +32,7 @@ const Brands: React.FC<BrandsProps> = ({ onBrandClick }) => {
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormSubmitted(true);
-    alert('Votre message a été envoyé avec succès ! ✅');
+    alert(t.brands.messageSent);
   };
 
   return (
@@ -46,18 +48,18 @@ const Brands: React.FC<BrandsProps> = ({ onBrandClick }) => {
           />
           <div className="relative z-10 px-8">
             <h1 className="text-4xl md:text-5xl font-extrabold mb-6 tracking-tight drop-shadow-2xl">
-              Nos marques & partenaires
+              {t.brands.heroTitle}
             </h1>
             <p className="text-xl font-medium opacity-100 leading-relaxed drop-shadow-lg">
-              Accédez facilement à tous les produits vendus par marque.
+              {t.brands.heroSubtitle}
             </p>
           </div>
         </div>
 
         <div className="py-16">
-          <h2 className="text-3xl font-extrabold text-black mb-6">Recherche par marque</h2>
+          <h2 className="text-3xl font-extrabold text-black mb-6">{t.brands.searchByBrand}</h2>
           <p className="text-base text-gray-500 max-w-4xl mb-16">
-            Nous savons que la qualité d'origine est primordiale pour le bon fonctionnement des machines. Secodi entretient des partenariats annuels avec des marques reconnues, gages de qualité.
+            {t.brands.searchDesc}
           </p>
 
           {categories.map((cat, idx) => (
@@ -77,7 +79,7 @@ const Brands: React.FC<BrandsProps> = ({ onBrandClick }) => {
                       <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain mx-auto transition-transform group-hover:scale-110" />
                     </div>
                     <button className="w-full py-3 bg-brand-teal text-white rounded-[5px] text-[11px] font-black tracking-widest">
-                      {brand.count} produits
+                      {brand.count} {t.brands.products}
                     </button>
                   </div>
                 ))}
@@ -92,7 +94,7 @@ const Brands: React.FC<BrandsProps> = ({ onBrandClick }) => {
              <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=1200" alt="Advisor" className="absolute inset-0 w-full h-full object-cover" />
              <div className="absolute inset-0 bg-brand-blue/60" />
              <div className="absolute inset-0 flex flex-col justify-end p-10 text-white">
-                <h3 className="text-2xl font-black mb-4 uppercase">Support Technique</h3>
+                <h3 className="text-2xl font-black mb-4 uppercase">{t.brands.technicalSupport}</h3>
                 <div className="space-y-4">
                   <div className="flex items-center gap-3 text-sm font-bold bg-white/10 p-3 rounded-lg backdrop-blur-md border border-white/10">
                     <Phone size={18} className="text-brand-teal" /> 02.40.95.13.13
@@ -105,12 +107,12 @@ const Brands: React.FC<BrandsProps> = ({ onBrandClick }) => {
           </div>
 
           <div className="lg:w-3/5 p-10 md:p-16 text-white">
-            <h2 className="text-3xl font-black mb-10 uppercase">Nous contacter</h2>
+            <h2 className="text-3xl font-black mb-10 uppercase">{t.brands.contactUs}</h2>
             <form onSubmit={handleFormSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <input required type="text" placeholder="Nom Complet" className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-sm" />
-              <input required type="text" placeholder="Société" className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-sm" />
-              <textarea required placeholder="Votre message technique..." className="w-full col-span-2 px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-sm min-h-[120px]" />
-              <button type="submit" className="col-span-2 bg-brand-teal text-white py-4 rounded-lg font-black tracking-widest shadow-xl">Envoyer ma demande</button>
+              <input required type="text" placeholder={t.brands.fullName} className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-sm" />
+              <input required type="text" placeholder={t.brands.company} className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-sm" />
+              <textarea required placeholder={t.brands.yourMessage} className="w-full col-span-2 px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-sm min-h-[120px]" />
+              <button type="submit" className="col-span-2 bg-brand-teal text-white py-4 rounded-lg font-black tracking-widest shadow-xl">{t.brands.sendRequest}</button>
             </form>
           </div>
         </div>

@@ -14,6 +14,7 @@ import {
   CheckCircle,
   Send
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface PumpDefinitionProps {
   onNavigateHome?: () => void;
@@ -24,6 +25,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
   onNavigateHome,
   onNavigateSupports
 }) => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     e: '',
     h: '',
@@ -331,7 +333,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                 onClick={onNavigateHome}
                 className="text-gray-500 hover:text-brand-blue transition-colors font-medium"
               >
-                Accueil
+                {t.pumpDefinition.home}
               </button>
             </li>
             <li>
@@ -342,14 +344,14 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                 onClick={onNavigateSupports}
                 className="text-gray-500 hover:text-brand-blue transition-colors font-medium"
               >
-                Nos supports
+                {t.pumpDefinition.ourSupports}
               </button>
             </li>
             <li>
               <ChevronRight size={14} className="text-gray-300" />
             </li>
             <li>
-              <span className="font-black text-brand-blue tracking-tight">Définir ma pompe</span>
+              <span className="font-black text-brand-blue tracking-tight">{t.pumpDefinition.pageTitle}</span>
             </li>
           </ol>
         </nav>
@@ -361,12 +363,12 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
             {/* Cylindrée */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Cylindrée
+                {t.pumpDefinition.displacement}
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">E = entraxe (cm)</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.centerDistance}</label>
                     <input
                       type="text" placeholder="ex. 3.6"
                       value={formData.e} onChange={(e) => handleChange('e', e.target.value)}
@@ -374,7 +376,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">H = hauteur de dent (cm)</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.toothHeight}</label>
                     <input
                       type="text" placeholder="ex. 0.32"
                       value={formData.h} onChange={(e) => handleChange('h', e.target.value)}
@@ -382,7 +384,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">L = longueur du pignon (cm)</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.gearLength}</label>
                     <input
                       type="text" placeholder="ex. 4.2"
                       value={formData.l} onChange={(e) => handleChange('l', e.target.value)}
@@ -390,7 +392,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">C = cylindrée (cm³/tours)</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.displacementValue}</label>
                     <input
                       type="text" placeholder="ex. 14.5"
                       value={formData.c} onChange={(e) => handleChange('c', e.target.value)}
@@ -400,7 +402,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                 </div>
 
                 <div className="text-[11px] text-brand-blue mb-6">
-                  <span className="hover:underline cursor-pointer">La cylindrée théorique est affichée dans le récapitulatif (formule simplifiée illustrative).</span>
+                  <span className="hover:underline cursor-pointer">{t.pumpDefinition.displacementNote}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -430,29 +432,37 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
             {/* Pompes et sens de rotation */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Pompes et sens de rotation
+                {t.pumpDefinition.pumpRotation}
               </div>
               <div className="p-6">
                 <div className="flex flex-wrap gap-8 mb-6">
                   <div className="flex flex-wrap gap-2">
-                    {['Simple', 'Double', 'Triple', 'Autre'].map(type => (
+                    {[
+                      { value: 'Simple', label: t.pumpDefinition.simple },
+                      { value: 'Double', label: t.pumpDefinition.double },
+                      { value: 'Triple', label: t.pumpDefinition.triple },
+                      { value: 'Autre', label: t.pumpDefinition.other }
+                    ].map(type => (
                       <button
-                        key={type}
-                        onClick={() => handleChange('pumpType', type)}
-                        className={`h-8 px-4 rounded-[6px] text-[11px] font-black uppercase transition-all ${formData.pumpType === type ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:border-brand-teal hover:text-brand-teal'}`}
+                        key={type.value}
+                        onClick={() => handleChange('pumpType', type.value)}
+                        className={`h-8 px-4 rounded-[6px] text-[11px] font-black uppercase transition-all ${formData.pumpType === type.value ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:border-brand-teal hover:text-brand-teal'}`}
                       >
-                        {type}
+                        {type.label}
                       </button>
                     ))}
                   </div>
                   <div className="flex gap-2">
-                    {['Droite', 'Gauche'].map(dir => (
+                    {[
+                      { value: 'Droite', label: t.pumpDefinition.right },
+                      { value: 'Gauche', label: t.pumpDefinition.left }
+                    ].map(dir => (
                       <button
-                        key={dir}
-                        onClick={() => handleChange('rotation', dir)}
-                        className={`h-8 px-4 rounded-[6px] text-[11px] font-black uppercase transition-all ${formData.rotation === dir ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:border-brand-teal hover:text-brand-teal'}`}
+                        key={dir.value}
+                        onClick={() => handleChange('rotation', dir.value)}
+                        className={`h-8 px-4 rounded-[6px] text-[11px] font-black uppercase transition-all ${formData.rotation === dir.value ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:border-brand-teal hover:text-brand-teal'}`}
                       >
-                        {dir}
+                        {dir.label}
                       </button>
                     ))}
                   </div>
@@ -483,18 +493,22 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
             {/* Type d'arbre et matière */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Type d'arbre et matière
+                {t.pumpDefinition.shaftMaterial}
               </div>
               <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
                   <div className="flex gap-2 mb-6">
-                    {['Cylindrique', 'Cannelé', 'Conique'].map(shaft => (
+                    {[
+                      { value: 'Cylindrique', label: t.pumpDefinition.cylindrical },
+                      { value: 'Cannelé', label: t.pumpDefinition.splined },
+                      { value: 'Conique', label: t.pumpDefinition.conical }
+                    ].map(shaft => (
                       <button
-                        key={shaft}
-                        onClick={() => handleChange('shaftType', shaft)}
-                        className={`h-8 px-4 rounded-[6px] text-[11px] font-black uppercase transition-all ${formData.shaftType === shaft ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:border-brand-teal hover:text-brand-teal'}`}
+                        key={shaft.value}
+                        onClick={() => handleChange('shaftType', shaft.value)}
+                        className={`h-8 px-4 rounded-[6px] text-[11px] font-black uppercase transition-all ${formData.shaftType === shaft.value ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:border-brand-teal hover:text-brand-teal'}`}
                       >
-                        {shaft}
+                        {shaft.label}
                       </button>
                     ))}
                   </div>
@@ -518,13 +532,16 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
 
                 <div>
                   <div className="flex gap-2 mb-6">
-                    {['Aluminium', 'Fonte'].map(mat => (
+                    {[
+                      { value: 'Aluminium', label: t.pumpDefinition.aluminum },
+                      { value: 'Fonte', label: t.pumpDefinition.castIron }
+                    ].map(mat => (
                       <button
-                        key={mat}
-                        onClick={() => handleChange('material', mat)}
-                        className={`h-8 px-4 rounded-[6px] text-[11px] font-black uppercase transition-all ${formData.material === mat ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:border-brand-teal hover:text-brand-teal'}`}
+                        key={mat.value}
+                        onClick={() => handleChange('material', mat.value)}
+                        className={`h-8 px-4 rounded-[6px] text-[11px] font-black uppercase transition-all ${formData.material === mat.value ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-500 hover:border-brand-teal hover:text-brand-teal'}`}
                       >
-                        {mat}
+                        {mat.label}
                       </button>
                     ))}
                   </div>
@@ -542,7 +559,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
             {/* Flasque */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Flasque
+                {t.pumpDefinition.flange}
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -624,24 +641,29 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
             {/* Types d'arbre et sens de rotation */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Types d'arbre et sens de rotation
+                {t.pumpDefinition.shaftTypes}
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
                   {/* ASP */}
                   <div className="border border-gray-100 rounded-[10px] overflow-hidden">
                     <div className="bg-gray-50/50 px-4 py-2 border-b border-gray-100 text-[10px] font-black uppercase text-gray-500">
-                      ASP (Aspiration)
+                      {t.pumpDefinition.aspiration}
                     </div>
                     <div className="p-4">
                       <div className="flex flex-wrap gap-2 mb-4">
-                        {['Taraudée', 'Losange', 'Carrée', 'Rectangle'].map(type => (
+                        {[
+                          { value: 'Taraudée', label: t.pumpDefinition.threaded },
+                          { value: 'Losange', label: t.pumpDefinition.diamond },
+                          { value: 'Carrée', label: t.pumpDefinition.square },
+                          { value: 'Rectangle', label: t.pumpDefinition.rectangle }
+                        ].map(type => (
                           <button
-                            key={type}
-                            onClick={() => handleChange('aspType', type)}
-                            className={`h-7 px-3 rounded-[4px] text-[10px] font-black uppercase transition-all ${formData.aspType === type ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-400 hover:border-brand-teal hover:text-brand-teal'}`}
+                            key={type.value}
+                            onClick={() => handleChange('aspType', type.value)}
+                            className={`h-7 px-3 rounded-[4px] text-[10px] font-black uppercase transition-all ${formData.aspType === type.value ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-400 hover:border-brand-teal hover:text-brand-teal'}`}
                           >
-                            {type}
+                            {type.label}
                           </button>
                         ))}
                       </div>
@@ -662,17 +684,22 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                   {/* REF */}
                   <div className="border border-gray-100 rounded-[10px] overflow-hidden">
                     <div className="bg-gray-50/50 px-4 py-2 border-b border-gray-100 text-[10px] font-black uppercase text-gray-500">
-                      REF (Refoulement)
+                      {t.pumpDefinition.discharge}
                     </div>
                     <div className="p-4">
                       <div className="flex flex-wrap gap-2 mb-4">
-                        {['Taraudée', 'Losange', 'Carrée', 'Rectangle'].map(type => (
+                        {[
+                          { value: 'Taraudée', label: t.pumpDefinition.threaded },
+                          { value: 'Losange', label: t.pumpDefinition.diamond },
+                          { value: 'Carrée', label: t.pumpDefinition.square },
+                          { value: 'Rectangle', label: t.pumpDefinition.rectangle }
+                        ].map(type => (
                           <button
-                            key={type}
-                            onClick={() => handleChange('rpfType', type)}
-                            className={`h-7 px-3 rounded-[4px] text-[10px] font-black uppercase transition-all ${formData.rpfType === type ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-400 hover:border-brand-teal hover:text-brand-teal'}`}
+                            key={type.value}
+                            onClick={() => handleChange('rpfType', type.value)}
+                            className={`h-7 px-3 rounded-[4px] text-[10px] font-black uppercase transition-all ${formData.rpfType === type.value ? 'bg-brand-teal/10 border border-brand-teal/50 text-brand-teal shadow-sm' : 'bg-white border border-gray-200 text-gray-400 hover:border-brand-teal hover:text-brand-teal'}`}
                           >
-                            {type}
+                            {type.label}
                           </button>
                         ))}
                       </div>
@@ -705,12 +732,12 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
             {/* Contact */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Contact
+                {t.pumpDefinition.contact}
               </div>
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">Nom et Prénom</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.fullName}</label>
                     <input
                       type="text" placeholder="Jean Dupont"
                       value={formData.contactName} onChange={(e) => handleChange('contactName', e.target.value)}
@@ -718,7 +745,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">Société</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.company}</label>
                     <input
                       type="text" placeholder="Entreprise SA"
                       value={formData.contactCompany} onChange={(e) => handleChange('contactCompany', e.target.value)}
@@ -726,7 +753,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">Poste occupé</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.position}</label>
                     <input
                       type="text" placeholder="Responsable technique"
                       value={formData.contactPosition} onChange={(e) => handleChange('contactPosition', e.target.value)}
@@ -734,7 +761,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">Adresse</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.address}</label>
                     <input
                       type="text" placeholder="123 rue de l'Industrie"
                       value={formData.contactAddress} onChange={(e) => handleChange('contactAddress', e.target.value)}
@@ -742,7 +769,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">Téléphone</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.phone}</label>
                     <input
                       type="tel" placeholder="+33 1 23 45 67 89"
                       value={formData.contactPhone} onChange={(e) => handleChange('contactPhone', e.target.value)}
@@ -750,7 +777,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">E-mail</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.email}</label>
                     <input
                       type="email" placeholder="jean@exemple.com"
                       value={formData.contactEmail} onChange={(e) => handleChange('contactEmail', e.target.value)}
@@ -764,11 +791,11 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
             {/* Informations supplémentaires */}
             <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 font-black text-[13px] uppercase tracking-wider text-gray-900">
-                Informations supplémentaires
+                {t.pumpDefinition.additionalInfo}
               </div>
               <div className="p-6">
                 <textarea
-                  placeholder="Ajoutez des remarques, commentaires ou détails supplémentaires..."
+                  placeholder={t.pumpDefinition.additionalInfoPlaceholder}
                   value={formData.additionalInfo} onChange={(e) => handleChange('additionalInfo', e.target.value)}
                   className="w-full h-32 border border-gray-200 rounded-[6px] px-3 py-2 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all resize-none"
                 />
@@ -782,21 +809,21 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                 className="flex items-center gap-2 px-6 py-3 bg-brand-teal text-white rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-[#38b19a] transition-all shadow-md"
               >
                 <FileDown size={18} />
-                Exporter / Imprimer
+                {t.pumpDefinition.exportPrint}
               </button>
               <button
                 onClick={resetForm}
                 className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-700 rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-gray-50 transition-all shadow-sm"
               >
                 <Trash2 size={18} />
-                Tout réinitialiser
+                {t.pumpDefinition.resetAll}
               </button>
               <button
                 onClick={() => alert('Votre demande a été envoyée avec succès!')}
                 className="flex items-center gap-2 px-6 py-3 bg-brand-teal text-white rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-[#38b19a] transition-all shadow-md"
               >
                 <ChevronRight size={18} />
-                Envoyer votre demande
+                {t.pumpDefinition.sendRequest}
               </button>
             </div>
           </div>
@@ -804,47 +831,47 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
           {/* Right Recap Sidebar */}
           <aside className="lg:col-span-4 lg:sticky lg:top-6 lg:self-start">
             <div className="bg-[#f8fafc] rounded-[10px] p-5 space-y-4">
-              <h2 className="text-[18px] font-bold text-gray-900 mb-4">Récapitulatif</h2>
+              <h2 className="text-[18px] font-bold text-gray-900 mb-4">{t.pumpDefinition.summary}</h2>
 
               {/* Cylindrée */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-2">Cylindrée :</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-2">{t.pumpDefinition.displacementLabel}</p>
                 <p className="text-[11px] text-gray-500">
                   E={formData.e || '—'} · P={formData.h || '—'} · H={formData.l || '—'} · L={formData.c || '—'}
                 </p>
                 <p className="text-[11px] text-gray-500 mt-1">
-                  Cylindrée (approx.) : <span className="text-gray-700">{approxCyl}</span>
+                  {t.pumpDefinition.approxDisplacement} <span className="text-gray-700">{approxCyl}</span>
                 </p>
               </div>
 
               {/* Type de pompe et Sens de rotation */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-1">Type de pompe :</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-1">{t.pumpDefinition.pumpType}</p>
                 <p className="text-[11px] text-gray-500 mb-3">{formData.pumpType}</p>
-                <p className="text-[12px] font-bold text-gray-900 mb-1">Sens de rotation :</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-1">{t.pumpDefinition.rotationDirection}</p>
                 <p className="text-[11px] text-gray-500">{formData.rotation}</p>
               </div>
 
               {/* Type d'arbre et Matière */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-1">Type d'arbre :</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-1">{t.pumpDefinition.shaftType}</p>
                 <p className="text-[11px] text-gray-500 mb-1">{formData.shaftType}</p>
-                <p className="text-[11px] text-gray-500 mb-3">ø de l'arbre : {formData.shaftDia || '—'}</p>
-                <p className="text-[12px] font-bold text-gray-900 mb-1">Matière :</p>
+                <p className="text-[11px] text-gray-500 mb-3">{t.pumpDefinition.shaftDiameter} {formData.shaftDia || '—'}</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-1">{t.pumpDefinition.material}</p>
                 <p className="text-[11px] text-gray-500">{formData.material}</p>
               </div>
 
               {/* Type de flasque */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-1">Type de flasque :</p>
-                <p className="text-[11px] text-gray-500 mb-1">Flasque 1</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-1">{t.pumpDefinition.flangeType}</p>
+                <p className="text-[11px] text-gray-500 mb-1">{t.pumpDefinition.flange} 1</p>
                 <p className="text-[11px] text-gray-500 mb-1">c={formData.fl_c || '—'}</p>
-                <p className="text-[11px] text-gray-500">ø de centrage : {formData.fl_o || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.pumpDefinition.centeringDiameter} : {formData.fl_o || '—'}</p>
               </div>
 
               {/* Type de Brides */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-2">Type de Brides :</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-2">{t.pumpDefinition.bridgeType}</p>
                 <p className="text-[11px] text-gray-500 mb-1">ASP : {formData.aspType}</p>
                 <p className="text-[11px] text-gray-500 mb-2">(G) : {formData.aspF || '—'}</p>
                 <p className="text-[11px] text-gray-500 mb-1">REF : {formData.rpfType}</p>
@@ -853,28 +880,25 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
 
               {/* Contact */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-2">Contact :</p>
-                <p className="text-[11px] text-gray-500">Nom et Prénom : {formData.contactName || '—'}</p>
-                <p className="text-[11px] text-gray-500">Société : {formData.contactCompany || '—'}</p>
-                <p className="text-[11px] text-gray-500">Poste occupé : {formData.contactPosition || '—'}</p>
-                <p className="text-[11px] text-gray-500">Adresse : {formData.contactAddress || '—'}</p>
-                <p className="text-[11px] text-gray-500">Téléphone : {formData.contactPhone || '—'}</p>
-                <p className="text-[11px] text-gray-500">E-mail : {formData.contactEmail || '—'}</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-2">{t.pumpDefinition.contactLabel}</p>
+                <p className="text-[11px] text-gray-500">{t.pumpDefinition.fullName} : {formData.contactName || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.pumpDefinition.company} : {formData.contactCompany || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.pumpDefinition.position} : {formData.contactPosition || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.pumpDefinition.address} : {formData.contactAddress || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.pumpDefinition.phone} : {formData.contactPhone || '—'}</p>
+                <p className="text-[11px] text-gray-500">{t.pumpDefinition.email} : {formData.contactEmail || '—'}</p>
               </div>
 
               {/* Informations supplémentaires */}
               <div className="bg-white rounded-[8px] p-4 shadow-sm">
-                <p className="text-[12px] font-bold text-gray-900 mb-1 border-b border-gray-100 pb-2">Informations supplémentaires :</p>
+                <p className="text-[12px] font-bold text-gray-900 mb-1 border-b border-gray-100 pb-2">{t.pumpDefinition.additionalInfoLabel}</p>
                 <p className="text-[11px] text-gray-500 mt-2">{formData.additionalInfo || '......'}</p>
               </div>
 
               {/* Note de bas */}
               <div className="text-center pt-2">
                 <p className="text-[10px] text-gray-400 leading-relaxed">
-                  Le récapitulatif se met à jour<br />
-                  automatiquement. Utilisez<br />
-                  « Exporter » pour imprimer ou sauvegarder<br />
-                  en PDF.
+                  {t.pumpDefinition.summaryNote}
                 </p>
               </div>
             </div>

@@ -1,7 +1,9 @@
 
 import React from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const Partners: React.FC = () => {
+  const { t } = useLanguage();
 
   // Marques partenaires présentes sur le site
   const genericPartners = [
@@ -20,7 +22,7 @@ const Partners: React.FC = () => {
           {/* Header section inside the gray box */}
           <div className="px-8 pt-8">
             <div className="flex items-center justify-center border-b border-brand-light-gray pb-3 mb-12">
-              <h2 className="text-[20px] font-black text-brand-black tracking-tight uppercase">Nos partenaires</h2>
+              <h2 className="text-[20px] font-black text-brand-black tracking-tight uppercase">{t.partners.title}</h2>
             </div>
           </div>
 
@@ -46,7 +48,7 @@ const Partners: React.FC = () => {
             </div>
 
             <button className="text-[10px] text-gray-400 mt-10 font-bold hover:text-brand-blue transition-colors tracking-[0.2em]">
-              Voir tous nos partenaires et nos marques →
+              {t.partners.viewAll} →
             </button>
           </div>
         </div>

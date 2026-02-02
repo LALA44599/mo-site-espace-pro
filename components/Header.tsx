@@ -545,7 +545,7 @@ const Header: React.FC<HeaderProps> = ({
                 onClick={onNavigateRegister}
                 className="bg-brand-teal text-brand-white px-8 py-2.5 rounded-lg text-[13px] font-bold hover:bg-brand-blue transition-all shadow-sm"
               >
-                Devenir client
+                {t.header.becomeClient}
               </button>
             )}
           </div>

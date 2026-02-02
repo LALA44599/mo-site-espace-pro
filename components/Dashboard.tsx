@@ -34,6 +34,7 @@ import {
   Handshake,
   Check
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export type TabId = 'dashboard' | 'history' | 'tracking' | 'navigation' | 'account' | 'enterprise';
 
@@ -91,6 +92,7 @@ interface NavSection {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard' }) => {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -108,12 +110,12 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
   }, [initialTab]);
 
   const navItems = [
-    { id: 'dashboard' as TabId, label: 'Tableau de bord', icon: <LayoutDashboard size={18} /> },
-    { id: 'history' as TabId, label: 'Historique des commandes', icon: <History size={18} /> },
-    { id: 'tracking' as TabId, label: 'Suivi de commande', icon: <Box size={18} /> },
-    { id: 'navigation' as TabId, label: 'Historique de navigation', icon: <MapPin size={18} /> },
-    { id: 'account' as TabId, label: 'Compte utilisateur', icon: <User size={18} /> },
-    { id: 'enterprise' as TabId, label: 'Entreprise', icon: <Building2 size={18} /> },
+    { id: 'dashboard' as TabId, label: t.dashboard.navDashboard, icon: <LayoutDashboard size={18} /> },
+    { id: 'history' as TabId, label: t.dashboard.navHistory, icon: <History size={18} /> },
+    { id: 'tracking' as TabId, label: t.dashboard.navTracking, icon: <Box size={18} /> },
+    { id: 'navigation' as TabId, label: t.dashboard.navNavigation, icon: <MapPin size={18} /> },
+    { id: 'account' as TabId, label: t.dashboard.navAccount, icon: <User size={18} /> },
+    { id: 'enterprise' as TabId, label: t.dashboard.navEnterprise, icon: <Building2 size={18} /> },
   ];
 
   // État pour la pagination
@@ -212,7 +214,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
     <div className="flex flex-col gap-8 w-full py-4 animate-in fade-in duration-300">
       {/* Bloc Compte Utilisateur */}
       <div className="bg-white rounded-lg p-10 shadow-lg w-full">
-        <h2 className="text-[12px] font-black text-brand-black uppercase tracking-widest mb-10">Compte utilisateur</h2>
+        <h2 className="text-[12px] font-black text-brand-black uppercase tracking-widest mb-10">{t.dashboard.userAccount}</h2>
         <div className="flex flex-col lg:flex-row gap-12 items-start">
           <div className="flex flex-col items-center shrink-0">
             <div className="relative group">
@@ -227,26 +229,26 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
           <div className="flex-1 grid gap-6 w-full">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">Prénom</label>
+                <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">{t.dashboard.firstName}</label>
                 <input type="text" defaultValue="Kevin" className="w-full px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-medium outline-none focus:border-brand-teal" />
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">Nom</label>
+                <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">{t.dashboard.lastName}</label>
                 <input type="text" defaultValue="Gilbert" className="w-full px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-medium outline-none focus:border-brand-teal" />
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">Fonction / Poste</label>
+                <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">{t.dashboard.position}</label>
                 <input type="text" defaultValue="Technicien de maintenance" className="w-full px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-medium outline-none focus:border-brand-teal" />
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">E-mail PRO</label>
+                <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">{t.dashboard.proEmail}</label>
                 <input type="email" defaultValue="kevin.gilbert@secodi.fr" className="w-full px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-medium outline-none focus:border-brand-teal" />
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">Mobile</label>
+              <label className="text-[11px] font-bold text-brand-teal uppercase tracking-tighter">{t.dashboard.mobile}</label>
               <input type="text" defaultValue="06 89 58 64 78" className="w-full px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-medium outline-none focus:border-brand-teal" />
             </div>
           </div>
@@ -255,11 +257,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
 
       {/* Bloc Changement de mot de passe */}
       <div className="bg-white rounded-lg p-10 shadow-lg w-full">
-        <h2 className="text-[12px] font-black text-brand-black uppercase tracking-widest mb-10">Changement de mot de passe</h2>
+        <h2 className="text-[12px] font-black text-brand-black uppercase tracking-widest mb-10">{t.dashboard.changePassword}</h2>
         <div className="max-w-md">
           <div className="space-y-6">
             <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-brand-teal uppercase">Ancien mot de passe</label>
+              <label className="text-[11px] font-bold text-brand-teal uppercase">{t.dashboard.currentPassword}</label>
               <div className="relative">
                 <input type={showCurrentPassword ? "text" : "password"} className="w-full px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] outline-none focus:border-brand-teal text-brand-black" />
                 <button onClick={() => setShowCurrentPassword(!showCurrentPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-gray hover:text-brand-teal transition-colors">
@@ -268,7 +270,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-brand-teal uppercase">Nouveau mot de passe</label>
+              <label className="text-[11px] font-bold text-brand-teal uppercase">{t.dashboard.newPassword}</label>
               <div className="relative">
                 <input type={showNewPassword ? "text" : "password"} className="w-full px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] outline-none focus:border-brand-teal text-brand-black" />
                 <button onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-gray hover:text-brand-teal transition-colors">
@@ -277,7 +279,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
               </div>
             </div>
             <button className="w-full bg-brand-teal text-brand-white px-6 py-3 rounded-lg text-[11px] font-bold tracking-wider hover:bg-brand-blue transition-all shadow-sm">
-              Mettre à jour le mot de passe
+              {t.dashboard.updatePassword}
             </button>
           </div>
         </div>
@@ -288,7 +290,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
   const renderEnterpriseView = () => (
     <div className="flex flex-col gap-8 w-full py-4 animate-in fade-in duration-300">
       <div className="bg-white rounded-lg p-10 shadow-lg w-full">
-        <h2 className="text-[12px] font-black text-brand-black uppercase tracking-widest mb-10 pb-4">Informations de l'entreprise</h2>
+        <h2 className="text-[12px] font-black text-brand-black uppercase tracking-widest mb-10 pb-4">{t.dashboard.companyDetails}</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-10">
           <div className="space-y-6">
@@ -304,22 +306,22 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
 
             <div className="grid gap-6">
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-brand-gray uppercase tracking-tighter">SIRET</label>
+                <label className="text-[11px] font-bold text-brand-gray uppercase tracking-tighter">{t.dashboard.siret}</label>
                 <div className="px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-bold">440 258 741 00012</div>
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-brand-gray uppercase tracking-tighter">Numéro de TVA Intracommunautaire</label>
+                <label className="text-[11px] font-bold text-brand-gray uppercase tracking-tighter">{t.dashboard.vatNumber}</label>
                 <div className="px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-bold">FR 85 440258741</div>
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-bold text-brand-gray uppercase tracking-tighter">Code APE / NAF</label>
+                <label className="text-[11px] font-bold text-brand-gray uppercase tracking-tighter">{t.dashboard.apeCode}</label>
                 <div className="px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-bold">4661Z</div>
               </div>
             </div>
           </div>
 
           <div className="space-y-6">
-            <h4 className="text-[13px] font-bold text-brand-black uppercase mb-4">Adresse de facturation</h4>
+            <h4 className="text-[13px] font-bold text-brand-black uppercase mb-4">{t.dashboard.billingAddress}</h4>
             <div className="p-6 bg-brand-light-gray border border-brand-light-gray rounded-xl space-y-4">
               <div className="flex items-start gap-3">
                 <MapPin size={18} className="text-brand-teal mt-0.5" />
@@ -339,10 +341,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
               </div>
             </div>
 
-            <h4 className="text-[13px] font-bold text-brand-black uppercase mb-4 pt-4">Conditions de règlement</h4>
+            <h4 className="text-[13px] font-bold text-brand-black uppercase mb-4 pt-4">{t.dashboard.paymentTerms}</h4>
             <div className="flex items-center gap-3 p-4 bg-brand-teal-50 border border-brand-teal-50 rounded-lg text-brand-teal">
               <ShieldCheck size={20} />
-              <span className="text-[12px] font-bold uppercase">Paiement à 30 jours fin de mois</span>
+              <span className="text-[12px] font-bold uppercase">{t.dashboard.payment30Days}</span>
             </div>
           </div>
         </div>
@@ -352,11 +354,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Adresse de Facturation */}
         <div className="bg-white rounded-lg p-10 shadow-lg w-full">
-          <h2 className="text-[12px] font-black text-brand-black uppercase tracking-widest mb-10">ADRESSE DE FACTURATION (PAR DÉFAUT)</h2>
+          <h2 className="text-[12px] font-black text-brand-black uppercase tracking-widest mb-10">{t.dashboard.defaultBillingAddress}</h2>
 
           <div className="space-y-6">
             <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold text-brand-black">Nom de la société</label>
+              <label className="text-[11px] font-bold text-brand-black">{t.dashboard.companyName}</label>
               <input type="text" defaultValue="SOCIETE ETS FAVA" className="w-full px-4 py-2.5 bg-brand-light-gray border border-brand-light-gray rounded-lg text-[13px] text-brand-black font-medium outline-none focus:border-brand-teal" />
             </div>
 
@@ -484,9 +486,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
   const renderDashboardView = () => (
     <>
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-brand-black mb-2">Bonjour, Kevin</h1>
+        <h1 className="text-2xl font-bold text-brand-black mb-2">{t.dashboard.hello}, Kevin</h1>
         <p className="text-sm text-brand-gray leading-relaxed">
-          Depuis votre espace professionnel, vous pouvez accéder aux <button onClick={() => setActiveTab('account')} className="text-brand-teal hover:underline font-medium">informations de votre profil</button>, consulter les <button onClick={() => setActiveTab('enterprise')} className="text-brand-teal hover:underline font-medium">données de votre entreprise</button> et suivre <button onClick={() => setActiveTab('history')} className="text-brand-teal hover:underline font-medium">l'ensemble de vos commandes</button>. Pour toutes demandes de changements veuillez nous <a href="tel:0240951313" className="text-brand-teal hover:underline font-medium">contacter au 02.40.95.13.13</a> ou par e-mail à <a href="mailto:contact@secodi.fr" className="text-brand-teal hover:underline font-medium">contact@secodi.fr</a>
+          {t.dashboard.dashboardIntro} <button onClick={() => setActiveTab('account')} className="text-brand-teal hover:underline font-medium">{t.dashboard.profileInfo}</button>, {t.dashboard.companyData && <button onClick={() => setActiveTab('enterprise')} className="text-brand-teal hover:underline font-medium">{t.dashboard.companyData}</button>} {t.dashboard.allOrders && <button onClick={() => setActiveTab('history')} className="text-brand-teal hover:underline font-medium">{t.dashboard.allOrders}</button>}. {t.dashboard.contactRequest} <a href="tel:0240951313" className="text-brand-teal hover:underline font-medium">{t.dashboard.contactAt} 02.40.95.13.13</a> {t.dashboard.orByEmail} <a href="mailto:contact@secodi.fr" className="text-brand-teal hover:underline font-medium">contact@secodi.fr</a>
         </p>
       </div>
 
@@ -494,7 +496,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
         {/* Informations du compte */}
         <div className="col-span-12 lg:col-span-4 bg-white rounded-lg shadow-lg flex flex-col">
           <div className="p-6 flex-1 flex flex-col">
-            <h2 className="text-xs font-bold text-gray-500 uppercase mb-5">INFORMATIONS DU COMPTE</h2>
+            <h2 className="text-xs font-bold text-gray-500 uppercase mb-5">{t.dashboard.accountInfo}</h2>
             <div className="flex items-start gap-3 mb-5">
               <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 shrink-0">
                 <img src="https://i.pravatar.cc/150?img=11" alt="Kevin Gilbert" className="w-full h-full object-cover" />
@@ -519,14 +521,14 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
               </div>
             </div>
             <button onClick={() => setActiveTab('account')} className="w-full py-2 bg-brand-teal text-white rounded text-xs font-bold hover:bg-brand-blue transition-all mt-auto">
-              VOIR LE COMPTE
+              {t.dashboard.viewAccount}
             </button>
           </div>
         </div>
         {/* Informations de l'entreprise */}
         <div className="col-span-12 lg:col-span-4 bg-white rounded-lg shadow-lg flex flex-col">
           <div className="p-6 flex-1 flex flex-col">
-            <h2 className="text-xs font-bold text-gray-500 uppercase mb-5">INFORMATIONS DE L'ENTREPRISE</h2>
+            <h2 className="text-xs font-bold text-gray-500 uppercase mb-5">{t.dashboard.companyInfo}</h2>
             <h3 className="font-bold text-gray-900 text-sm mb-2">SOCIETE ETS FAVA</h3>
             <p className="text-xs text-gray-600 mb-4 leading-relaxed">
               12 Rue Des Frênes<br />
@@ -547,7 +549,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
               </div>
             </div>
             <button onClick={() => setActiveTab('enterprise')} className="w-full py-2 bg-brand-teal text-white rounded text-xs font-bold hover:bg-brand-blue transition-all mt-auto">
-              VOIR LES INFORMATIONS
+              {t.dashboard.viewInfo}
             </button>
           </div>
         </div>
@@ -559,7 +561,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
             </div>
             <div>
               <p className="text-2xl font-bold leading-none">154</p>
-              <p className="text-[10px] opacity-90 mt-1">Commandes totales</p>
+              <p className="text-[10px] opacity-90 mt-1">{t.dashboard.totalOrders}</p>
             </div>
           </div>
           <div className="bg-brand-blue text-white rounded-lg shadow-lg p-4 flex items-center gap-3">
@@ -568,7 +570,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
             </div>
             <div>
               <p className="text-2xl font-bold leading-none">05</p>
-              <p className="text-[10px] opacity-90 mt-1">Commandes en attente</p>
+              <p className="text-[10px] opacity-90 mt-1">{t.dashboard.pendingOrders}</p>
             </div>
           </div>
           <div className="bg-brand-blue text-white rounded-lg shadow-lg p-4 flex items-center gap-3">
@@ -577,27 +579,27 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
             </div>
             <div>
               <p className="text-2xl font-bold leading-none">149</p>
-              <p className="text-[10px] opacity-90 mt-1">Commandes terminées</p>
+              <p className="text-[10px] opacity-90 mt-1">{t.dashboard.completedOrders}</p>
             </div>
           </div>
         </div>
       </div>
       <div className="bg-white rounded-lg shadow-lg mb-8 overflow-hidden">
         <div className="px-6 py-4 flex justify-between items-center">
-          <h2 className="text-xs font-bold text-gray-900 uppercase">COMMANDES RECENTES</h2>
+          <h2 className="text-xs font-bold text-gray-900 uppercase">{t.dashboard.recentOrders}</h2>
           <button onClick={() => setActiveTab('history')} className="text-xs font-bold text-brand-teal flex items-center gap-1 hover:underline">
-            Voir tout <ArrowRight size={14} />
+            {t.dashboard.viewAll} <ArrowRight size={14} />
           </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase">ID COMMANDE</th>
-                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase">STATUT</th>
-                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase">DATE</th>
-                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase">TOTAL</th>
-                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase text-right">ACTION</th>
+                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase">{t.dashboard.orderId}</th>
+                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase">{t.dashboard.status}</th>
+                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase">{t.dashboard.date}</th>
+                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase">{t.dashboard.total}</th>
+                <th className="px-6 py-3 text-xs font-bold text-gray-500 uppercase text-right">{t.dashboard.action}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -611,7 +613,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-600">{order.date}</td>
                   <td className="px-6 py-4 text-sm font-bold text-gray-900">
-                    {order.total} <span className="text-gray-500 font-normal">({order.itemsCount} Produits)</span>
+                    {order.total} <span className="text-gray-500 font-normal">({order.itemsCount} {t.dashboard.products})</span>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button
@@ -621,7 +623,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
                       }}
                       className="text-brand-teal text-sm font-bold hover:underline inline-flex items-center gap-1"
                     >
-                      Voir détails <ArrowRight size={14} />
+                      {t.dashboard.viewDetails} <ArrowRight size={14} />
                     </button>
                   </td>
                 </tr>
@@ -634,8 +636,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
       {/* Meilleures Ventes Section */}
       <div className="bg-white rounded-xl shadow-lg mb-8 overflow-hidden">
         <div className="px-8 py-6 flex justify-between items-center bg-gray-50">
-          <h2 className="text-[11px] font-bold text-brand-black uppercase tracking-widest">MEILLEURES VENTES</h2>
-          <button className="text-[11px] font-bold text-brand-teal flex items-center gap-1 hover:underline group">Voir tout <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" /></button>
+          <h2 className="text-[11px] font-bold text-brand-black uppercase tracking-widest">{t.dashboard.bestSellers}</h2>
+          <button className="text-[11px] font-bold text-brand-teal flex items-center gap-1 hover:underline group">{t.dashboard.viewAll} <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" /></button>
         </div>
         <div className="p-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -1162,7 +1164,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
               {navItems.map((item) => (
                 <button key={item.id} onClick={() => setActiveTab(item.id)} className={`w-full flex items-center gap-3 px-6 py-3 text-[13px] font-medium transition-colors ${activeTab === item.id ? 'bg-brand-blue text-brand-white' : 'text-brand-black hover:bg-brand-light-gray'}`}><span className={activeTab === item.id ? 'text-brand-white' : 'text-brand-gray'}>{item.icon}</span><span>{item.label}</span></button>
               ))}
-              <button onClick={onLogout} className="w-full flex items-center gap-3 px-6 py-3 text-[13px] font-medium text-brand-black hover:bg-brand-light-gray transition-colors"><span className="text-brand-gray"><LogOut size={18} /></span><span>Déconnexion</span></button>
+              <button onClick={onLogout} className="w-full flex items-center gap-3 px-6 py-3 text-[13px] font-medium text-brand-black hover:bg-brand-light-gray transition-colors"><span className="text-brand-gray"><LogOut size={18} /></span><span>{t.dashboard.logout}</span></button>
             </nav>
           </div>
 
@@ -1171,12 +1173,12 @@ const Dashboard: React.FC<DashboardProps> = ({ onLogout, initialTab = 'dashboard
               <div className="w-24 h-24 rounded-full border-4 border-brand-white/20 mx-auto mb-6 overflow-hidden shadow-inner">
                 <img src="https://i.pravatar.cc/150?img=12" alt="Technical Advisor" className="w-full h-full object-cover" />
               </div>
-              <h3 className="text-[14px] font-bold mb-4 uppercase tracking-tight leading-tight">Besoin d'un conseil technique ?</h3>
+              <h3 className="text-[14px] font-bold mb-4 uppercase tracking-tight leading-tight">{t.dashboard.needAdvice}</h3>
               <p className="text-[11px] opacity-90 leading-relaxed mb-8">
-                Notre équipe technique est à votre disposition pour toute demande concernant un devis, un produit, un conseil etc.
+                {t.dashboard.adviceDesc}
               </p>
               <div className="space-y-3">
-                <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">Contactez-nous :</p>
+                <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">{t.dashboard.contactUs}</p>
                 <button className="w-full bg-brand-white text-brand-blue py-3 rounded-lg font-bold text-[13px] shadow-md hover:bg-brand-light-gray transition-all">
                   02.40.95.13.13
                 </button>
