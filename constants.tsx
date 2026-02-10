@@ -37,7 +37,6 @@ export const PRODUCTS: Product[] = [
     "description": "Convertisseur de couple Convertisseur haute performance pour applications industrielles et mobiles.",
     "absolute": "2000027",
     "gtin": "ALL-CON-001",
-    "price": 409.62,
     "stock": 103,
     "productType": "Convertisseur"
   },
@@ -66,7 +65,8 @@ export const PRODUCTS: Product[] = [
     "absolute": "2000029",
     "gtin": "ALL-ARB-003",
     "price": 154.75,
-    "stock": 131,
+    "stock": 0,
+    "stockStatus": "not-stocked",
     "productType": "Arbre"
   },
   {
@@ -107,7 +107,6 @@ export const PRODUCTS: Product[] = [
     "description": "Kit d'embrayage Embrayage haute performance pour applications industrielles et mobiles.",
     "absolute": "2000032",
     "gtin": "ALL-EMB-006",
-    "price": 132.18,
     "stock": 22,
     "productType": "Embrayage"
   },
@@ -150,7 +149,8 @@ export const PRODUCTS: Product[] = [
     "absolute": "2000035",
     "gtin": "ALL-CON-009",
     "price": 1329.34,
-    "stock": 2,
+    "stock": 0,
+    "stockStatus": "not-stocked",
     "productType": "Convertisseur"
   },
   {
@@ -191,8 +191,8 @@ export const PRODUCTS: Product[] = [
     "description": "Boîte de vitesses Boîte de vitesses haute performance pour applications industrielles et mobiles.",
     "absolute": "2000038",
     "gtin": "ALL-BOÎ-012",
-    "price": 323.28,
-    "stock": 19,
+    "stock": 0,
+    "stockStatus": "not-stocked",
     "productType": "Boîte de vitesses"
   },
   {
@@ -205,8 +205,8 @@ export const PRODUCTS: Product[] = [
     "description": "Convertisseur de couple Convertisseur haute performance pour applications industrielles et mobiles.",
     "absolute": "2000039",
     "gtin": "ALL-CON-013",
-    "price": 1222.38,
-    "stock": 14,
+    "stock": 0,
+    "stockStatus": "not-stocked",
     "productType": "Convertisseur"
   },
   {

@@ -162,21 +162,21 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   const hydraulicCategories = [
-    { label: 'Pompes', icon: <Zap size={18} /> },
-    { label: 'Moteurs', icon: <Settings size={18} /> },
-    { label: 'Distributeurs', icon: <Layers size={18} /> },
-    { label: 'Vérins', icon: <Plus size={18} /> },
-    { label: 'Filtration', icon: <Droplet size={18} /> },
-    { label: 'Flexibles & Raccords', icon: <Boxes size={18} /> },
+    { label: t.header.pumps, icon: <Zap size={18} /> },
+    { label: t.header.motors, icon: <Settings size={18} /> },
+    { label: t.header.distributors, icon: <Layers size={18} /> },
+    { label: t.header.cylinders, icon: <Plus size={18} /> },
+    { label: t.header.filtration, icon: <Droplet size={18} /> },
+    { label: t.header.hosesAndFittings, icon: <Boxes size={18} /> },
   ];
 
   const transmissionCategories = [
-    { label: 'Ponts & Réducteurs', icon: <Activity size={18} /> },
-    { label: 'Boîtes de vitesses', icon: <Truck size={18} /> },
-    { label: 'Boîtiers de transfert', icon: <Layers size={18} /> },
-    { label: 'Cardans & Arbres', icon: <Settings size={18} /> },
-    { label: 'Freins & Commandes', icon: <Plus size={18} /> },
-    { label: 'Pièces Reconditionnées', icon: <ArrowRight size={18} /> },
+    { label: t.header.axlesAndGearboxes, icon: <Activity size={18} /> },
+    { label: t.header.gearboxes, icon: <Truck size={18} /> },
+    { label: t.header.transferCases, icon: <Layers size={18} /> },
+    { label: t.header.driveshaftsAndAxles, icon: <Settings size={18} /> },
+    { label: t.header.brakesAndControls, icon: <Plus size={18} /> },
+    { label: t.header.reconditionedParts, icon: <ArrowRight size={18} /> },
   ];
 
   const recentQuotes = [
@@ -365,26 +365,26 @@ const Header: React.FC<HeaderProps> = ({
                 onClick={onNavigateCatalog}
                 className={`flex items-center gap-2 h-full pr-6 border-r border-brand-gray/20 transition-all hover:text-brand-teal ${activeView === 'catalog' || activePopup === 'pieces' ? 'text-brand-teal bg-white/50 px-4 -mx-4' : ''}`}
               >
-                <Menu size={18} /><span>Pièces</span>
+                <Menu size={18} /><span>{t.header.partsMenu}</span>
               </button>
 
               {activePopup === 'pieces' && (
                 <div className="absolute top-full left-[-16px] w-[900px] bg-white border border-brand-light-gray shadow-[0_20px_40px_rgba(0,0,0,0.1)] rounded-b-xl z-[200] animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="flex flex-col p-8">
                     <div className="flex items-center justify-between mb-8 border-b border-brand-light-gray pb-4">
-                      <h3 className="text-xl font-black text-brand-black uppercase">Nos univers de pièces</h3>
+                      <h3 className="text-xl font-black text-brand-black uppercase">{t.header.partsUniverse}</h3>
                       <button
                         onClick={() => { onNavigateCatalog(); setActivePopup(null); }}
                         className="text-[12px] font-black text-brand-blue flex items-center gap-1 hover:text-brand-teal transition-colors"
                       >
-                        VOIR TOUT LE CATALOGUE <ArrowRight size={14} />
+                        {t.header.viewAllCatalog.toUpperCase()} <ArrowRight size={14} />
                       </button>
                     </div>
 
                     <div className="grid grid-cols-2 gap-12">
                       <div>
                         <div className="flex items-center gap-2 mb-6 text-brand-teal uppercase tracking-widest text-[13px] font-black">
-                          <Droplet size={18} /> Hydraulique
+                          <Droplet size={18} /> {t.header.hydraulic}
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           {hydraulicCategories.map((cat, idx) => (
@@ -404,7 +404,7 @@ const Header: React.FC<HeaderProps> = ({
 
                       <div>
                         <div className="flex items-center gap-2 mb-6 text-brand-blue uppercase tracking-widest text-[13px] font-black">
-                          <Settings size={18} /> Transmission
+                          <Settings size={18} /> {t.header.transmission}
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           {transmissionCategories.map((cat, idx) => (
@@ -425,10 +425,10 @@ const Header: React.FC<HeaderProps> = ({
 
                     <div className="mt-10 bg-brand-light-gray/30 p-4 rounded-lg flex items-center justify-center gap-8 border border-brand-light-gray/50">
                       <div className="flex items-center gap-2 text-[11px] font-bold text-brand-gray">
-                        <BadgeCheck size={16} className="text-brand-teal" /> PIÈCES D'ORIGINE GARANTIES
+                        <BadgeCheck size={16} className="text-brand-teal" /> {t.header.guaranteedOriginalParts.toUpperCase()}
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-brand-gray">
-                        <Truck size={16} className="text-brand-blue" /> LIVRAISON EXPRESS 24/48H
+                        <Truck size={16} className="text-brand-blue" /> {t.header.expressDelivery.toUpperCase()}
                       </div>
                     </div>
                   </div>
@@ -457,19 +457,19 @@ const Header: React.FC<HeaderProps> = ({
                 {activePopup === 'supports' && (
                   <div className="absolute top-full left-0 w-64 bg-white border border-brand-light-gray shadow-xl rounded-b-md py-2 animate-in fade-in slide-in-from-top-2 duration-200 z-[200]">
                     <button onClick={() => { onNavigatePumpDefinition(); setActivePopup(null); }} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-brand-light-gray hover:text-brand-teal transition-all text-left group">
-                      <Wrench size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">Définir ma pompe</span>
+                      <Wrench size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">{t.header.definePump}</span>
                     </button>
                     <button onClick={() => { onNavigateRepairRequest(); setActivePopup(null); }} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-brand-light-gray hover:text-brand-teal transition-all text-left group">
-                      <Settings size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">Demande de réparation</span>
+                      <Settings size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">{t.header.repairRequest}</span>
                     </button>
                     <button onClick={() => { onNavigateCylinderRepairRequest(); setActivePopup(null); }} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-brand-light-gray hover:text-brand-teal transition-all text-left group">
-                      <Activity size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">Demande de réparation vérin</span>
+                      <Activity size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">{t.header.cylinderRepairRequest}</span>
                     </button>
                     {isLoggedIn && (
                       <>
                         <div className="mx-5 my-2 border-t border-brand-light-gray"></div>
                         <button onClick={() => { onNavigateExplodedViews(); setActivePopup(null); }} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-brand-light-gray hover:text-brand-teal transition-all text-left group">
-                          <ClipboardList size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">Vues éclatées</span>
+                          <ClipboardList size={16} className="text-brand-gray group-hover:text-brand-teal" /><span className="text-[13px] font-bold">{t.header.explodedViews}</span>
                         </button>
                       </>
                     )}
@@ -489,7 +489,7 @@ const Header: React.FC<HeaderProps> = ({
                   className={`flex items-center gap-2 px-4 h-10 rounded-full border transition-all ${activeView === 'bulk-order' ? 'bg-brand-teal text-white border-brand-teal shadow-md' : 'bg-white border-brand-light-gray text-brand-black hover:border-brand-teal shadow-sm'}`}
                 >
                   <FlashIcon size={16} className={activeView === 'bulk-order' ? 'text-white' : 'text-brand-teal'} />
-                  <span className="text-[11px] font-black tracking-tight">Commande Express</span>
+                  <span className="text-[11px] font-black tracking-tight">{t.header.expressOrder}</span>
                 </button>
 
                 <div ref={quotesRef} className="h-full flex items-center relative">
@@ -498,7 +498,7 @@ const Header: React.FC<HeaderProps> = ({
                     className={`flex items-center gap-2 px-4 h-10 rounded-full border transition-all ${activePopup === 'quotes' ? 'bg-brand-blue text-white border-brand-blue shadow-md' : 'bg-white border-brand-light-gray text-brand-black hover:border-brand-teal shadow-sm'}`}
                   >
                     <FileText size={16} className={activePopup === 'quotes' ? 'text-brand-teal' : 'text-brand-gray'} />
-                    <span className="text-[11px] font-black tracking-tight">Mes Devis</span>
+                    <span className="text-[11px] font-black tracking-tight">{t.header.myQuotes}</span>
                     <div className="bg-brand-teal text-white text-[9px] font-black px-1.5 py-0.5 rounded-full min-w-[18px]">3</div>
                     <ChevronDown size={14} className={`transition-transform duration-200 ${activePopup === 'quotes' ? 'rotate-180' : ''}`} />
                   </button>

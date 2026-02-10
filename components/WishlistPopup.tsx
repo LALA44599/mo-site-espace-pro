@@ -2,6 +2,7 @@
 import React from 'react';
 import { X, Heart, ShoppingBag, Trash2 } from 'lucide-react';
 import { Product } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface WishlistPopupProps {
   items: Product[];
@@ -12,6 +13,7 @@ interface WishlistPopupProps {
 }
 
 const WishlistPopup: React.FC<WishlistPopupProps> = ({ items, onClose, onRemove, onProductClick, isLoggedIn }) => {
+  const { t } = useLanguage();
   return (
     <div 
       className="absolute top-[110%] right-0 z-[110] w-[380px] bg-white rounded-[10px] border border-brand-light-gray shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
@@ -20,7 +22,7 @@ const WishlistPopup: React.FC<WishlistPopupProps> = ({ items, onClose, onRemove,
       <div className="px-5 py-4 border-b border-brand-light-gray flex justify-between items-center bg-gray-50/50">
         <h3 className="text-[13px] font-black text-brand-black uppercase tracking-widest flex items-center gap-2">
           <Heart size={16} className="text-brand-red fill-brand-red" />
-          Mes Favoris ({items.length})
+          {t.header.myWishlist} ({items.length})
         </h3>
         <button onClick={onClose} className="text-brand-gray hover:text-brand-black">
           <X size={18} />
@@ -31,7 +33,7 @@ const WishlistPopup: React.FC<WishlistPopupProps> = ({ items, onClose, onRemove,
         {items.length === 0 ? (
           <div className="py-12 px-8 text-center">
             <Heart size={40} className="mx-auto text-brand-light-gray mb-4" />
-            <p className="text-[13px] text-brand-gray font-medium">Votre liste de favoris est vide.</p>
+            <p className="text-[13px] text-brand-gray font-medium">{t.header.emptyWishlist}.</p>
           </div>
         ) : (
           <div className="divide-y divide-brand-light-gray">
@@ -57,7 +59,7 @@ const WishlistPopup: React.FC<WishlistPopupProps> = ({ items, onClose, onRemove,
                         {product.price?.toLocaleString('fr-FR')} € HT
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-brand-teal uppercase">Prix restreint</span>
+                      <span className="text-[10px] font-bold text-brand-teal uppercase">{t.header.restrictedPrice}</span>
                     )}
                     <button 
                       onClick={() => onRemove(product.id)}
@@ -77,7 +79,7 @@ const WishlistPopup: React.FC<WishlistPopupProps> = ({ items, onClose, onRemove,
         <div className="p-4 bg-gray-50 border-t border-brand-light-gray">
           <button className="w-full bg-brand-teal text-white py-3 rounded-[5px] text-[11px] font-black tracking-widest hover:bg-brand-blue transition-all flex items-center justify-center gap-2">
             <ShoppingBag size={14} />
-            Tout ajouter au panier
+            {t.header.addAllToCart}
           </button>
         </div>
       )}

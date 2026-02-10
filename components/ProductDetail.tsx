@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { PRODUCTS } from '../constants';
 import { Product } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ProductDetailProps {
   productId: string;
@@ -41,6 +42,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   isLoggedIn = false,
   onAddToCart
 }) => {
+  const { t } = useLanguage();
   const [qty, setQty] = useState(1);
   const product = useMemo(() => PRODUCTS.find(p => p.id === productId) || PRODUCTS[0], [productId]);
   const isLiked = wishlistIds.includes(product.id);
@@ -91,22 +93,34 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             </div>
 
             <div className="flex items-center gap-8 mb-8 border-b border-gray-50 pb-6">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-500 uppercase">
+              <div className={`flex items-center gap-1.5 text-[11px] font-bold uppercase ${
+                product.stockStatus === 'not-stocked' ? 'text-gray-400' :
+                product.stock && product.stock > 0 ? 'text-emerald-500' : 'text-brand-red'
+              }`}>
                 <Circle size={8} fill="currentColor" />
-                En stock
+                {product.stockStatus === 'not-stocked' ? t.productSection.notStocked :
+                 product.stock && product.stock > 0 ? t.productSection.inStock : t.productSection.onOrder}
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 uppercase">
-                <Truck size={16} /> Livraison 24/48h
-              </div>
+              {product.stockStatus !== 'not-stocked' && (
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 uppercase">
+                  <Truck size={16} /> {t.header.expressDelivery}
+                </div>
+              )}
             </div>
 
             {isLoggedIn ? (
-              <div className="mb-8">
-                <span className="text-[13px] font-bold text-gray-500 uppercase">Prix unitaire : </span>
-                <span className="text-3xl font-black text-brand-blue">{(product.price || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € HT</span>
-              </div>
+              product.price != null ? (
+                <div className="mb-8">
+                  <span className="text-[13px] font-bold text-gray-500 uppercase">{t.catalog.supplier === 'Supplier' ? 'Unit price: ' : 'Prix unitaire : '}</span>
+                  <span className="text-3xl font-black text-brand-blue">{product.price.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € HT</span>
+                </div>
+              ) : (
+                <div className="mb-8 bg-amber-50 p-4 rounded-[5px] border border-amber-200 text-[13px] text-amber-700 font-bold text-center">
+                  {t.productSection.contactForPrice}
+                </div>
+              )
             ) : (
-              <div className="mb-8 bg-[#f2f5f8] p-4 rounded-[5px] border border-gray-100 text-[12px] text-gray-500 text-center">Connectez-vous pour voir nos tarifs exclusifs</div>
+              <div className="mb-8 bg-[#f2f5f8] p-4 rounded-[5px] border border-gray-100 text-[12px] text-gray-500 text-center">{t.productSection.loginToSeePrice}</div>
             )}
 
             <p className="text-[13px] text-gray-500 leading-relaxed mb-8">{product.description}</p>
@@ -121,14 +135,18 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                 onClick={(e) => {
                   if (!isLoggedIn) {
                     onLoginClick?.();
-                  } else if (onAddToCart) {
+                  } else if (product.price != null && onAddToCart) {
                     for (let i = 0; i < qty; i++) onAddToCart(product);
                   }
                 }}
-                className="flex-1 bg-brand-teal text-white h-12 rounded-[5px] font-black text-[12px] flex items-center justify-center gap-3 hover:bg-[#38b19a] transition-all shadow-md tracking-wider"
+                className={`flex-1 h-12 rounded-[5px] font-black text-[12px] flex items-center justify-center gap-3 transition-all shadow-md tracking-wider ${
+                  isLoggedIn && product.price == null
+                    ? 'bg-amber-500 text-white hover:bg-amber-600'
+                    : 'bg-brand-teal text-white hover:bg-[#38b19a]'
+                }`}
               >
                 <ShoppingCart size={18} />
-                {isLoggedIn ? 'Ajouter au panier' : "S'inscrire / Se connecter"}
+                {!isLoggedIn ? t.productSection.seePrice : product.price != null ? t.productSection.addToCart : t.productSection.contactUs}
               </button>
             </div>
 
@@ -228,16 +246,28 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                       <div className="mb-4">
                         {!isLoggedIn ? (
                           <p className="text-[10px] text-gray-400 font-medium">
-                            Connectez-vous pour voir le prix
+                            {t.productSection.loginToSeePrice}
                           </p>
                         ) : (
                           <div className="flex flex-col items-center">
-                            <p className="text-lg font-black text-brand-blue mb-1">
-                              {p.price?.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € HT
-                            </p>
-                            <div className={`flex items-center gap-1 text-[9px] font-bold ${p.stock && p.stock > 0 ? 'text-emerald-500' : 'text-brand-red'}`}>
-                              {p.stock && p.stock > 0 ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
-                              {p.stock && p.stock > 0 ? 'En stock' : 'Sur commande'}
+                            {p.price != null ? (
+                              <p className="text-lg font-black text-brand-blue mb-1">
+                                {p.price.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € HT
+                              </p>
+                            ) : (
+                              <p className="text-[10px] text-amber-600 font-bold mb-1">{t.productSection.contactForPrice}</p>
+                            )}
+                            <div className={`flex items-center gap-1 text-[9px] font-bold ${
+                              p.stockStatus === 'not-stocked' ? 'text-gray-400' :
+                              p.stock && p.stock > 0 ? 'text-emerald-500' : 'text-brand-red'
+                            }`}>
+                              {p.stockStatus === 'not-stocked' ? (
+                                <><AlertCircle size={10} />{t.productSection.notStocked}</>
+                              ) : p.stock && p.stock > 0 ? (
+                                <><CheckCircle2 size={10} />{t.productSection.inStock}</>
+                              ) : (
+                                <><AlertCircle size={10} />{t.productSection.onOrder}</>
+                              )}
                             </div>
                           </div>
                         )}
@@ -248,13 +278,17 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                           e.stopPropagation();
                           if (!isLoggedIn) {
                             onLoginClick?.();
-                          } else if (onAddToCart) {
+                          } else if (p.price != null && onAddToCart) {
                             onAddToCart(p);
                           }
                         }}
-                        className="w-full bg-brand-teal text-white py-3 rounded-[5px] text-[10px] font-black tracking-wider hover:bg-brand-blue transition-all mt-auto shadow-sm"
+                        className={`w-full py-3 rounded-[5px] text-[10px] font-black tracking-wider transition-all mt-auto shadow-sm ${
+                          isLoggedIn && p.price == null
+                            ? 'bg-amber-500 text-white hover:bg-amber-600'
+                            : 'bg-brand-teal text-white hover:bg-brand-blue'
+                        }`}
                       >
-                        {isLoggedIn ? 'Ajouter au panier' : 'Voir le tarif'}
+                        {!isLoggedIn ? t.productSection.seePrice : p.price != null ? t.productSection.addToCart : t.productSection.contactUs}
                       </button>
                     </div>
                   </div>

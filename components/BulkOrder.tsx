@@ -102,11 +102,11 @@ const BulkOrder: React.FC<BulkOrderProps> = ({ onAddToCart, onNavigateHome }) =>
         <h1 className="text-3xl font-black text-gray-900 mb-2 uppercase tracking-tight">Commande express</h1>
         <p className="text-sm text-gray-500 mb-10">Ajoutez plusieurs produits dans votre panier par référence ou par import de fichier.</p>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
 
           {/* Manual Entry Section */}
           <div className="lg:col-span-8">
-            <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden mb-8">
+            <div className="bg-white border border-gray-200 rounded-[10px] shadow-sm overflow-hidden h-full">
               <div className="px-8 py-6 border-b border-gray-100 font-black text-[14px] uppercase tracking-wider text-gray-900 flex items-center gap-2">
                 <FileText size={18} className="text-brand-teal" />
                 Saisie par référence

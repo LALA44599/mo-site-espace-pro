@@ -81,11 +81,23 @@ const ProductSection: React.FC<ProductSectionProps> = ({
 
                   {isLoggedIn ? (
                     <div className="mb-4 text-center">
-                      <p className="text-lg font-black text-brand-blue">
-                        {product.price?.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € HT
-                      </p>
-                      <div className={`flex items-center justify-center gap-1.5 text-[10px] font-bold mt-1 ${product.stock && product.stock > 0 ? 'text-emerald-500' : 'text-brand-red'}`}>
-                        {product.stock && product.stock > 0 ? (
+                      {product.price != null ? (
+                        <p className="text-lg font-black text-brand-blue">
+                          {product.price.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € HT
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-amber-600 font-bold">{t.productSection.contactForPrice}</p>
+                      )}
+                      <div className={`flex items-center justify-center gap-1.5 text-[10px] font-bold mt-1 ${
+                        product.stockStatus === 'not-stocked' ? 'text-gray-400' :
+                        product.stock && product.stock > 0 ? 'text-emerald-500' : 'text-brand-red'
+                      }`}>
+                        {product.stockStatus === 'not-stocked' ? (
+                          <>
+                            <AlertCircle size={12} />
+                            {t.productSection.notStocked}
+                          </>
+                        ) : product.stock && product.stock > 0 ? (
                           <>
                             <CheckCircle2 size={12} />
                             {t.productSection.inStock}
@@ -115,7 +127,7 @@ const ProductSection: React.FC<ProductSectionProps> = ({
                     }}
                     className="w-full bg-brand-teal text-brand-white py-3 rounded-[5px] text-[11px] font-bold hover:bg-brand-blue transition-all mt-auto shadow-sm tracking-wide uppercase"
                   >
-                    {isLoggedIn ? t.productSection.addToCart : t.productSection.seePrice}
+                    {!isLoggedIn ? t.productSection.seePrice : product.price != null ? t.productSection.addToCart : t.productSection.contactUs}
                   </button>
                 </div>
               </div>

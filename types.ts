@@ -11,7 +11,7 @@ export interface Product {
   gtin: string;
   price?: number;
   stock?: number;
-  stockStatus?: 'in-stock' | 'low-stock' | 'delay';
+  stockStatus?: 'in-stock' | 'low-stock' | 'delay' | 'not-stocked';
   productType?: string; // Type de produit (ex: "Hydraulique à engrenages", "À piston", etc.)
 }
 

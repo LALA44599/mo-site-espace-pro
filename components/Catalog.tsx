@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { PRODUCTS } from '../constants';
 import { Product } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface CatalogProps {
   onProductClick?: (id: string) => void;
@@ -56,6 +57,7 @@ const Catalog: React.FC<CatalogProps> = ({
   filterBrand = null,
   onAddToCart
 }) => {
+  const { t } = useLanguage();
   // État pour la catégorie sélectionnée
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   // État pour les filtres de marque
@@ -532,7 +534,7 @@ const Catalog: React.FC<CatalogProps> = ({
                 {selectedCategory || (activeTab === 'nouveautes' ? 'Nouveautés' : activeTab === 'meilleures-ventes' ? 'Meilleures Ventes' : 'Promotions')}
               </h2>
               <p className="text-[12px] text-gray-500 mt-1">
-                {filteredProducts.length} produit{filteredProducts.length > 1 ? 's' : ''} trouvé{filteredProducts.length > 1 ? 's' : ''}
+                {filteredProducts.length} {filteredProducts.length > 1 ? t.catalog.productsFound : t.catalog.productFound}
               </p>
             </div>
 
@@ -560,21 +562,33 @@ const Catalog: React.FC<CatalogProps> = ({
                         {p.name}
                       </h3>
                       <div className="space-y-0.5 mb-4">
-                        <p className="text-[9px] text-gray-400 font-medium">Absolu : <span className="text-brand-black font-black">{p.absolute}</span></p>
-                        <p className="text-[9px] text-gray-400 font-medium">Fournisseur : <span className="text-brand-black font-black">{p.brand}</span></p>
+                        <p className="text-[9px] text-gray-400 font-medium">{t.catalog.absolute} : <span className="text-brand-black font-black">{p.absolute}</span></p>
+                        <p className="text-[9px] text-gray-400 font-medium">{t.catalog.supplier} : <span className="text-brand-black font-black">{p.brand}</span></p>
                       </div>
 
                       <div className="mb-4">
                         {!isLoggedIn ? (
-                          <p className="text-[11px] text-gray-400 font-medium">Connectez-vous pour voir le prix</p>
+                          <p className="text-[11px] text-gray-400 font-medium">{t.catalog.loginToSeePrice}</p>
                         ) : (
                           <div className="flex flex-col items-center">
-                            <p className="text-lg font-black text-brand-blue mb-1">
-                              {p.price?.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € HT
-                            </p>
-                            <div className={`flex items-center gap-1.5 text-[9px] font-bold ${p.stock && p.stock > 0 ? 'text-emerald-500' : 'text-brand-red'}`}>
-                              {p.stock && p.stock > 0 ? <CheckCircle2 size={11} /> : <AlertCircle size={11} />}
-                              {p.stock && p.stock > 0 ? 'En stock' : 'Sur commande'}
+                            {p.price != null ? (
+                              <p className="text-lg font-black text-brand-blue mb-1">
+                                {p.price.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € HT
+                              </p>
+                            ) : (
+                              <p className="text-[11px] text-amber-600 font-bold mb-1">{t.catalog.contactForPrice}</p>
+                            )}
+                            <div className={`flex items-center gap-1.5 text-[9px] font-bold ${
+                              p.stockStatus === 'not-stocked' ? 'text-gray-400' :
+                              p.stock && p.stock > 0 ? 'text-emerald-500' : 'text-brand-red'
+                            }`}>
+                              {p.stockStatus === 'not-stocked' ? (
+                                <><AlertCircle size={11} />{t.catalog.notStocked}</>
+                              ) : p.stock && p.stock > 0 ? (
+                                <><CheckCircle2 size={11} />{t.catalog.inStock}</>
+                              ) : (
+                                <><AlertCircle size={11} />{t.catalog.onOrder}</>
+                              )}
                             </div>
                           </div>
                         )}
@@ -585,13 +599,17 @@ const Catalog: React.FC<CatalogProps> = ({
                           e.stopPropagation();
                           if (!isLoggedIn) {
                             onLoginClick?.();
-                          } else if (onAddToCart) {
+                          } else if (p.price != null && onAddToCart) {
                             onAddToCart(p);
                           }
                         }}
-                        className="w-full bg-brand-teal text-white py-2.5 rounded-[5px] text-[10px] font-black tracking-[0.2em] hover:bg-brand-blue transition-all mt-auto shadow-sm"
+                        className={`w-full py-2.5 rounded-[5px] text-[10px] font-black tracking-[0.2em] transition-all mt-auto shadow-sm ${
+                          isLoggedIn && p.price == null
+                            ? 'bg-amber-500 text-white hover:bg-amber-600'
+                            : 'bg-brand-teal text-white hover:bg-brand-blue'
+                        }`}
                       >
-                        {isLoggedIn ? 'Ajouter au panier' : 'Voir le tarif'}
+                        {!isLoggedIn ? t.catalog.seePrice : p.price != null ? t.catalog.addToCart : t.catalog.contactUs}
                       </button>
                     </div>
                   </div>
@@ -605,13 +623,13 @@ const Catalog: React.FC<CatalogProps> = ({
                 <div className="text-gray-300 mb-4">
                   <Filter size={48} className="mx-auto" />
                 </div>
-                <p className="text-gray-500 font-bold">Aucun produit trouvé</p>
-                <p className="text-gray-400 text-sm mt-1">Essayez de modifier vos filtres</p>
+                <p className="text-gray-500 font-bold">{t.catalog.noProductFound}</p>
+                <p className="text-gray-400 text-sm mt-1">{t.catalog.tryModifyFilters}</p>
                 <button
                   onClick={handleBackToCategories}
                   className="mt-4 px-6 py-2 bg-brand-teal text-white rounded-lg text-sm font-bold hover:bg-brand-blue transition-colors"
                 >
-                  Réinitialiser les filtres
+                  {t.catalog.resetFilters}
                 </button>
               </div>
             )}
