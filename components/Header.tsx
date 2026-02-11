@@ -4,8 +4,10 @@ import { Search, User, Heart, ShoppingCart, ChevronDown, Menu, Wrench, Settings,
 import LoginPopup from './LoginPopup';
 import WishlistPopup from './WishlistPopup';
 import CartOverviewPopup from './CartOverviewPopup';
+import MobileMenu from './MobileMenu';
 import { Product, CartItem } from '../types';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 // Liste des marques disponibles pour la recherche
 const ALL_BRANDS = [
@@ -49,6 +51,11 @@ interface HeaderProps {
   onOpenForgotPassword: () => void;
   cartItems: CartItem[];
   onRemoveFromCart: (id: string) => void;
+  // Mobile navigation props
+  onNavigateWishlistPage?: () => void;
+  onNavigateCartPage?: () => void;
+  onNavigateLoginPage?: () => void;
+  onLogout?: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -79,8 +86,14 @@ const Header: React.FC<HeaderProps> = ({
   activeView,
   onOpenForgotPassword,
   cartItems,
-  onRemoveFromCart
+  onRemoveFromCart,
+  onNavigateWishlistPage,
+  onNavigateCartPage,
+  onNavigateLoginPage,
+  onLogout
 }) => {
+  const isMobile = useIsMobile();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
   const [activePopup, setActivePopup] = useState<'login' | 'supports' | 'wishlist' | 'cart' | 'pieces' | 'quotes' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -102,10 +115,15 @@ const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     if (forceLoginOpen && !isLoggedIn) {
-      setActivePopup('login');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (isMobile) {
+        onNavigateLoginPage?.();
+        onCloseLoginForce?.();
+      } else {
+        setActivePopup('login');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
-  }, [forceLoginOpen, isLoggedIn]);
+  }, [forceLoginOpen, isLoggedIn, isMobile]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -145,6 +163,14 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   const handleHeartClick = () => {
+    if (isMobile) {
+      if (!isLoggedIn) {
+        onNavigateLoginPage?.();
+      } else {
+        onNavigateWishlistPage?.();
+      }
+      return;
+    }
     if (!isLoggedIn) {
       setActivePopup('login');
     } else {
@@ -153,7 +179,27 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   const handleCartClick = () => {
+    if (isMobile) {
+      onNavigateCartPage?.();
+      return;
+    }
     setActivePopup(prev => prev === 'cart' ? null : 'cart');
+  };
+
+  const handleAccountClick = () => {
+    if (isMobile) {
+      if (isLoggedIn) {
+        onNavigateDashboard();
+      } else {
+        onNavigateLoginPage?.();
+      }
+      return;
+    }
+    if (isLoggedIn) {
+      onNavigateDashboard();
+    } else {
+      setActivePopup('login');
+    }
   };
 
   const handleForgotPassword = () => {
@@ -187,8 +233,8 @@ const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="w-full flex flex-col relative font-sans z-[100]">
-      {/* Top Utility Bar */}
-      <div className="bg-brand-blue w-full h-10 border-b border-white/20">
+      {/* Top Utility Bar - hidden on mobile */}
+      <div className="hidden lg:block bg-brand-blue w-full h-10 border-b border-white/20">
         <div className="max-w-7xl mx-auto px-4 h-full flex justify-end items-center space-x-4 text-brand-white text-[12px] font-medium">
           <div
             className={`cursor-pointer transition-colors ${language === 'fr' ? 'text-brand-teal font-bold' : 'hover:text-brand-teal'}`}
@@ -206,13 +252,22 @@ const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Header Bar */}
-      <div className="bg-brand-blue w-full py-5 relative z-[110]">
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-10">
-          <div className="flex-shrink-0 cursor-pointer" onClick={onNavigateHome}>
-            <img src="/assets/logo-secodi-new.png" alt="Secodi" className="h-11 w-auto" />
+      <div className="bg-brand-blue w-full py-3 lg:py-5 relative z-[110]">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-4 lg:gap-10">
+          {/* Mobile: Hamburger + Logo */}
+          <div className="flex items-center gap-3">
+            <button
+              className="lg:hidden w-10 h-10 flex items-center justify-center text-white hover:text-brand-teal transition-colors"
+              onClick={() => setIsMobileMenuOpen(true)}
+            >
+              <Menu size={26} />
+            </button>
+            <div className="flex-shrink-0 cursor-pointer" onClick={onNavigateHome}>
+              <img src="/assets/logo-secodi-new.png" alt="Secodi" className="h-8 lg:h-11 w-auto" />
+            </div>
           </div>
 
-          <div ref={searchRef} className="flex-1 max-w-3xl relative">
+          <div ref={searchRef} className="hidden lg:block flex-1 max-w-3xl relative">
             <div className="bg-brand-white rounded-md h-12 flex items-center px-4 shadow-sm overflow-hidden">
               <input
                 type="text"
@@ -282,16 +337,16 @@ const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          <div className="flex items-center space-x-5 text-brand-white">
-            <div ref={accountRef} className="flex items-center gap-3 cursor-pointer relative group" onClick={() => isLoggedIn ? onNavigateDashboard() : setActivePopup('login')}>
-              <div className="w-10 h-10 bg-brand-white rounded-full flex items-center justify-center text-brand-black shadow-sm group-hover:bg-brand-teal group-hover:text-white transition-colors">
+          <div className="flex items-center space-x-3 lg:space-x-5 text-brand-white">
+            <div ref={accountRef} className="flex items-center gap-3 cursor-pointer relative group" onClick={handleAccountClick}>
+              <div className="w-9 h-9 lg:w-10 lg:h-10 bg-brand-white rounded-full flex items-center justify-center text-brand-black shadow-sm group-hover:bg-brand-teal group-hover:text-white transition-colors">
                 <User size={20} />
               </div>
-              <div className="flex flex-col">
+              <div className="hidden lg:flex flex-col">
                 <span className="text-[10px] opacity-80 leading-none">{t.header.myAccount}</span>
                 <span className="text-[13px] font-bold leading-tight group-hover:text-brand-teal transition-colors">{isLoggedIn ? t.header.myAccount : t.header.login}</span>
               </div>
-              {activePopup === 'login' && !isLoggedIn && (
+              {!isMobile && activePopup === 'login' && !isLoggedIn && (
                 <div className="z-[200] absolute top-[110%] right-0">
                   <LoginPopup
                     onClose={() => { setActivePopup(null); onCloseLoginForce?.(); }}
@@ -304,7 +359,7 @@ const Header: React.FC<HeaderProps> = ({
             </div>
 
             <div ref={wishlistRef} className="relative cursor-pointer group" onClick={handleHeartClick}>
-              <div className={`w-10 h-10 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'wishlist' ? 'text-brand-red bg-brand-light-gray' : 'text-brand-black'}`}>
+              <div className={`w-9 h-9 lg:w-10 lg:h-10 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'wishlist' ? 'text-brand-red bg-brand-light-gray' : 'text-brand-black'}`}>
                 <Heart size={20} className={wishlistItems.length > 0 ? 'fill-brand-red text-brand-red' : ''} />
               </div>
               {wishlistItems.length > 0 && (
@@ -312,7 +367,7 @@ const Header: React.FC<HeaderProps> = ({
                   {wishlistItems.length}
                 </div>
               )}
-              {activePopup === 'wishlist' && isLoggedIn && (
+              {!isMobile && activePopup === 'wishlist' && isLoggedIn && (
                 <div className="z-[200] absolute top-[110%] right-0">
                   <WishlistPopup
                     items={wishlistItems}
@@ -326,7 +381,7 @@ const Header: React.FC<HeaderProps> = ({
             </div>
 
             <div ref={cartRef} className="relative cursor-pointer group" onClick={handleCartClick}>
-              <div className={`w-10 h-10 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'cart' ? 'bg-brand-teal text-white' : 'text-brand-black'}`}>
+              <div className={`w-9 h-9 lg:w-10 lg:h-10 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'cart' ? 'bg-brand-teal text-white' : 'text-brand-black'}`}>
                 <ShoppingCart size={20} />
               </div>
               {cartItems.length > 0 && (
@@ -335,7 +390,7 @@ const Header: React.FC<HeaderProps> = ({
                 </div>
               )}
 
-              {activePopup === 'cart' && (
+              {!isMobile && activePopup === 'cart' && (
                 <div className="absolute top-[110%] right-0 z-[200]">
                   <CartOverviewPopup
                     onClose={() => setActivePopup(null)}
@@ -351,8 +406,8 @@ const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Navigation Bar */}
-      <div className="bg-[#f2f5f8] border-b border-brand-light-gray w-full h-14 relative z-[100]">
+      {/* Navigation Bar - hidden on mobile */}
+      <div className="hidden lg:block bg-[#f2f5f8] border-b border-brand-light-gray w-full h-14 relative z-[100]">
         <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
           <nav className="flex items-center h-full text-[14px] font-bold text-brand-black">
             <div
@@ -551,6 +606,22 @@ const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       </div>
+      {/* Mobile Menu */}
+      <MobileMenu
+        isOpen={isMobileMenuOpen}
+        isLoggedIn={isLoggedIn}
+        onClose={() => setIsMobileMenuOpen(false)}
+        onNavigateHome={onNavigateHome}
+        onNavigateCatalog={onNavigateCatalog}
+        onNavigateBrands={onNavigateBrands}
+        onNavigateServices={onNavigateServices}
+        onNavigateSupports={onNavigateSupports}
+        onNavigateContact={onNavigateContact}
+        onNavigateDashboard={onNavigateDashboard}
+        onNavigateBulkOrder={onNavigateBulkOrder}
+        onNavigateQuotesList={onNavigateQuotesList}
+        onLogout={onLogout || (() => {})}
+      />
     </header>
   );
 };

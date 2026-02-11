@@ -21,6 +21,9 @@ import Register from './components/Register';
 import ExplodedViews from './components/ExplodedViews';
 import BulkOrder from './components/BulkOrder';
 import QuotesList from './components/QuotesList';
+import MobileWishlistPage from './components/MobileWishlistPage';
+import MobileCartPage from './components/MobileCartPage';
+import MobileLoginPage from './components/MobileLoginPage';
 import Recrutement from './components/Recrutement';
 import SupportsOverview from './components/SupportsOverview';
 import FAQ from './components/FAQ';
@@ -37,7 +40,7 @@ const App: React.FC = () => {
   const [isLoginPopupOpen, setIsLoginPopupOpen] = useState(false);
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [view, setView] = useState<'home' | 'dashboard' | 'checkout' | 'brands' | 'services' | 'pump-definition' | 'repair-request' | 'cylinder-repair-request' | 'product-detail' | 'catalog' | 'contact' | 'quote-detail' | 'quotes-list' | 'register' | 'exploded-views' | 'bulk-order' | 'recrutement' | 'supports' | 'faq' | 'shipping-info'>('home');
+  const [view, setView] = useState<'home' | 'dashboard' | 'checkout' | 'brands' | 'services' | 'pump-definition' | 'repair-request' | 'cylinder-repair-request' | 'product-detail' | 'catalog' | 'contact' | 'quote-detail' | 'quotes-list' | 'register' | 'exploded-views' | 'bulk-order' | 'recrutement' | 'supports' | 'faq' | 'shipping-info' | 'wishlist-page' | 'cart-page' | 'login-page'>('home');
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const [selectedQuoteId, setSelectedQuoteId] = useState<string | null>(null);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
@@ -178,6 +181,10 @@ const App: React.FC = () => {
   const navigateToFAQ = () => { setView('faq'); window.scrollTo(0, 0); };
   const navigateToShipping = () => { setView('shipping-info'); window.scrollTo(0, 0); };
 
+  const navigateToWishlistPage = () => { setView('wishlist-page'); window.scrollTo(0, 0); };
+  const navigateToCartPage = () => { setView('cart-page'); window.scrollTo(0, 0); };
+  const navigateToLoginPage = () => { setView('login-page'); window.scrollTo(0, 0); };
+
   const handleBrandClick = (brandName: string) => {
     setSelectedBrand(brandName);
     setView('catalog');
@@ -219,6 +226,10 @@ const App: React.FC = () => {
         onOpenForgotPassword={() => setResetFlowStep('forgot')}
         cartItems={cartItems}
         onRemoveFromCart={removeFromCart}
+        onNavigateWishlistPage={navigateToWishlistPage}
+        onNavigateCartPage={navigateToCartPage}
+        onNavigateLoginPage={navigateToLoginPage}
+        onLogout={handleLogout}
       />
 
       {resetFlowStep === 'forgot' && (
@@ -333,6 +344,37 @@ const App: React.FC = () => {
         {view === 'shipping-info' && <ShippingInfo />}
         {view === 'exploded-views' && <ExplodedViews />}
         {view === 'bulk-order' && <BulkOrder onAddToCart={addToCart} onNavigateHome={navigateToHome} />}
+
+        {/* Mobile full-screen pages */}
+        {view === 'wishlist-page' && (
+          <MobileWishlistPage
+            items={wishlistItems}
+            isLoggedIn={isLoggedIn}
+            onBack={navigateToHome}
+            onRemove={toggleWishlist}
+            onProductClick={navigateToProductDetail}
+            onAddAllToCart={() => {
+              wishlistItems.forEach(item => addToCart(item));
+            }}
+          />
+        )}
+        {view === 'cart-page' && (
+          <MobileCartPage
+            items={cartItems}
+            onBack={navigateToHome}
+            onRemoveItem={removeFromCart}
+            onUpdateQty={updateCartQty}
+            onCheckout={navigateToCheckout}
+          />
+        )}
+        {view === 'login-page' && (
+          <MobileLoginPage
+            onBack={navigateToHome}
+            onLoginSuccess={handleLoginSuccess}
+            onForgotPassword={() => setResetFlowStep('forgot')}
+            onNavigateRegister={navigateToRegister}
+          />
+        )}
 
         {view === 'product-detail' && (
           <ProductDetail

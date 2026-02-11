@@ -32,12 +32,55 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
     pressionRequise: '', debitRequis: '', regimeDA: '', pressionGavage: '', pressionAntenne: '', reglagesSoupapes: '', puissance: '',
     defauts: [] as string[],
     autreDefaut: '',
-    souhaitDevis: 'oui'
+    souhaitDevis: 'oui',
+    consentDonnees: false
   });
+
+  const [formErrors, setFormErrors] = useState<Record<string, boolean>>({});
+
+  const numericFields = ['pressionRequise', 'debitRequis', 'regimeDA', 'pressionGavage', 'pressionAntenne', 'reglagesSoupapes', 'puissance'];
+
+  const requiredFields = ['societe', 'demandeur', 'tel', 'email', 'designation', 'marque'];
 
   const handleChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    if (formErrors[field]) {
+      setFormErrors(prev => ({ ...prev, [field]: false }));
+    }
   };
+
+  const handleNumericChange = (field: string, value: string) => {
+    const filtered = value.replace(/[^0-9.,\-]/g, '');
+    handleChange(field, filtered);
+  };
+
+  const validateForm = (): boolean => {
+    const errors: Record<string, boolean> = {};
+    let isValid = true;
+    for (const field of requiredFields) {
+      if (!(formData as any)[field]?.toString().trim()) {
+        errors[field] = true;
+        isValid = false;
+      }
+    }
+    if (!formData.consentDonnees) { errors['consentDonnees'] = true; isValid = false; }
+    setFormErrors(errors);
+    if (!isValid) {
+      const firstErrorField = document.querySelector('[data-error="true"]');
+      firstErrorField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return isValid;
+  };
+
+  const inputClass = (field: string) =>
+    `w-full h-9 border rounded-[6px] px-3 text-xs outline-none transition-all ${
+      formErrors[field]
+        ? 'border-brand-red ring-2 ring-brand-red/20'
+        : 'border-gray-200 focus:border-brand-teal'
+    }`;
+
+  const requiredStar = (field: string) =>
+    requiredFields.includes(field) ? ' *' : '';
 
   const handleDefautToggle = (defaut: string) => {
     setFormData(prev => {
@@ -54,11 +97,12 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
       designation: '', nSerie: '', marque: '', tempsFonctionnement: '', reference: '',
       enginType: 'agricole', agricoleType: '', tpType: '', marqueEngin: '', modeleEngin: '', autresEngin: '',
       pressionRequise: '', debitRequis: '', regimeDA: '', pressionGavage: '', pressionAntenne: '', reglagesSoupapes: '', puissance: '',
-      defauts: [], autreDefaut: '', souhaitDevis: 'oui'
+      defauts: [], autreDefaut: '', souhaitDevis: 'oui', consentDonnees: false
     });
   };
 
   const generatePDF = async () => {
+    if (!validateForm()) return;
     const { default: jsPDF } = await import('jspdf');
     const doc = new jsPDF();
 
@@ -217,6 +261,7 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
   };
 
   const sendRequest = async () => {
+    if (!validateForm()) return;
     setIsSending(true);
     try {
       const { default: jsPDF } = await import('jspdf');
@@ -390,12 +435,13 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                   { label: t.repairRequest.email, field: 'email' },
                 ].map((item) => (
                   <div key={item.field}>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{item.label}</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{item.label}{requiredStar(item.field)}</label>
                     <input
                       type="text"
+                      data-error={formErrors[item.field] || undefined}
                       value={(formData as any)[item.field]}
                       onChange={(e) => handleChange(item.field, e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal transition-all"
+                      className={inputClass(item.field)}
                     />
                   </div>
                 ))}
@@ -409,8 +455,8 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
               </div>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.componentDesignation}</label>
-                  <input type="text" value={formData.designation} onChange={(e) => handleChange('designation', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
+                  <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.componentDesignation}{requiredStar('designation')}</label>
+                  <input type="text" data-error={formErrors.designation || undefined} value={formData.designation} onChange={(e) => handleChange('designation', e.target.value)} className={inputClass('designation')} />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -418,8 +464,8 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                     <input type="text" value={formData.nSerie} onChange={(e) => handleChange('nSerie', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.brand}</label>
-                    <input type="text" value={formData.marque} onChange={(e) => handleChange('marque', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
+                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{t.repairRequest.brand}{requiredStar('marque')}</label>
+                    <input type="text" data-error={formErrors.marque || undefined} value={formData.marque} onChange={(e) => handleChange('marque', e.target.value)} className={inputClass('marque')} />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -524,21 +570,21 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                     <div className="flex items-center gap-3">
                       <label className="w-40 text-[11px] font-bold text-gray-500 uppercase">{t.repairRequest.pressureRequired}</label>
                       <div className="flex-1 flex items-center gap-2">
-                        <input type="text" className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
+                        <input type="text" inputMode="decimal" value={formData.pressionRequise} onChange={(e) => handleNumericChange('pressionRequise', e.target.value)} className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                         <span className="text-[11px] font-bold text-gray-400">BAR</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <label className="w-40 text-[11px] font-bold text-gray-500 uppercase">{t.repairRequest.flowRequired}</label>
                       <div className="flex-1 flex items-center gap-2">
-                        <input type="text" className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
+                        <input type="text" inputMode="decimal" value={formData.debitRequis} onChange={(e) => handleNumericChange('debitRequis', e.target.value)} className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                         <span className="text-[11px] font-bold text-gray-400">L/min</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <label className="w-40 text-[11px] font-bold text-gray-500 uppercase leading-tight">{t.repairRequest.regulationSpeed}</label>
                       <div className="flex-1 flex items-center gap-2">
-                        <input type="text" className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
+                        <input type="text" inputMode="decimal" value={formData.regimeDA} onChange={(e) => handleNumericChange('regimeDA', e.target.value)} className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal" />
                         <span className="text-[11px] font-bold text-gray-400">tr/min</span>
                       </div>
                     </div>
@@ -546,14 +592,14 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                       <div>
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">{t.repairRequest.feedPressure}</label>
                         <div className="flex items-center gap-2">
-                          <input type="text" className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
+                          <input type="text" inputMode="decimal" value={formData.pressionGavage} onChange={(e) => handleNumericChange('pressionGavage', e.target.value)} className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
                           <span className="text-[9px] font-bold text-gray-400">BAR</span>
                         </div>
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">{t.repairRequest.antennaPressure}</label>
                         <div className="flex items-center gap-2">
-                          <input type="text" className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
+                          <input type="text" inputMode="decimal" value={formData.pressionAntenne} onChange={(e) => handleNumericChange('pressionAntenne', e.target.value)} className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
                           <span className="text-[9px] font-bold text-gray-400">BAR</span>
                         </div>
                       </div>
@@ -562,14 +608,14 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                       <div>
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">{t.repairRequest.hpValveSettings}</label>
                         <div className="flex items-center gap-2">
-                          <input type="text" className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
+                          <input type="text" inputMode="decimal" value={formData.reglagesSoupapes} onChange={(e) => handleNumericChange('reglagesSoupapes', e.target.value)} className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
                           <span className="text-[9px] font-bold text-gray-400">BAR</span>
                         </div>
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">{t.repairRequest.power}</label>
                         <div className="flex items-center gap-2">
-                          <input type="text" className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
+                          <input type="text" inputMode="decimal" value={formData.puissance} onChange={(e) => handleNumericChange('puissance', e.target.value)} className="flex-1 h-8 border border-gray-200 rounded-[4px] px-2 text-xs outline-none focus:border-brand-teal" />
                           <span className="text-[9px] font-bold text-gray-400">KW</span>
                         </div>
                       </div>
@@ -692,6 +738,20 @@ const RepairRequest: React.FC<RepairRequestProps> = ({ onNavigateHome, onNavigat
                   <span className="text-[12px] font-bold text-gray-400 group-hover:text-gray-900 transition-colors">{t.repairRequest.noQuote}</span>
                 </label>
               </div>
+            </div>
+
+            {/* Consentement RGPD */}
+            <div className={`flex items-start gap-3 p-4 rounded-[10px] border ${formErrors.consentDonnees ? 'border-red-500 bg-red-50/50' : 'border-gray-200 bg-white'}`} data-error={formErrors.consentDonnees || undefined}>
+              <input
+                type="checkbox"
+                checked={formData.consentDonnees}
+                onChange={(e) => handleChange('consentDonnees', e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-brand-teal cursor-pointer"
+              />
+              <span className="text-[12px] text-gray-600 leading-relaxed">
+                J'accepte que Secodi conserve mes données pour traiter ma demande.{' '}
+                <a href="/politique-de-confidentialite" target="_blank" className="text-brand-blue font-bold hover:underline">Politique de confidentialité</a>.
+              </span>
             </div>
 
             {/* Bottom Final Action */}

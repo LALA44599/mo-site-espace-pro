@@ -29,12 +29,44 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
     course: '', diametretige: '', diametrecylindre: '', pressiontravail: '',
     defauts: [] as string[],
     autreDefaut: '',
-    souhaitDevis: 'oui'
+    souhaitDevis: 'oui',
+    consentDonnees: false
   });
+  const [formErrors, setFormErrors] = useState<Record<string, boolean>>({});
+
+  const numericFields = ['course', 'diametretige', 'diametrecylindre', 'pressiontravail'];
+  const requiredFields = ['societe', 'demandeur', 'tel', 'email', 'designation', 'marque'];
 
   const handleChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    if (formErrors[field]) setFormErrors(prev => ({ ...prev, [field]: false }));
   };
+
+  const handleNumericChange = (field: string, value: string) => {
+    const cleaned = value.replace(/[^0-9.,\-]/g, '');
+    handleChange(field, cleaned);
+  };
+
+  const validateForm = (): boolean => {
+    const errors: Record<string, boolean> = {};
+    requiredFields.forEach(field => {
+      if (!(formData as any)[field]?.trim()) errors[field] = true;
+    });
+    if (!formData.consentDonnees) errors['consentDonnees'] = true;
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      const firstErrorField = document.querySelector('[data-error="true"]');
+      firstErrorField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    return true;
+  };
+
+  const inputClass = (field: string) =>
+    `w-full h-9 border ${formErrors[field] ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-200'} rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal transition-all`;
+
+  const requiredStar = (field: string) =>
+    requiredFields.includes(field) ? ' *' : '';
 
   const handleDefautToggle = (defaut: string) => {
     setFormData(prev => {
@@ -51,11 +83,12 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
       designation: '', nSerie: '', marque: '', tempsFonctionnement: '', reference: '',
       enginType: 'agricole', agricoleType: '', tpType: '', marqueEngin: '', modeleEngin: '', autresEngin: '',
       course: '', diametretige: '', diametrecylindre: '', pressiontravail: '',
-      defauts: [], autreDefaut: '', souhaitDevis: 'oui'
+      defauts: [], autreDefaut: '', souhaitDevis: 'oui', consentDonnees: false
     });
   };
 
   const generatePDF = async () => {
+    if (!validateForm()) return;
     const { default: jsPDF } = await import('jspdf');
     const doc = new jsPDF();
 
@@ -211,6 +244,7 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
   };
 
   const sendRequest = async () => {
+    if (!validateForm()) return;
     setIsSending(true);
     try {
       const { default: jsPDF } = await import('jspdf');
@@ -384,13 +418,13 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
                   { label: 'Tel contact', field: 'telContact' },
                   { label: 'E-mail', field: 'email' },
                 ].map((item) => (
-                  <div key={item.field}>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{item.label}</label>
+                  <div key={item.field} data-error={formErrors[item.field] || undefined}>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">{item.label}{requiredStar(item.field)}</label>
                     <input
                       type="text"
                       value={(formData as any)[item.field]}
                       onChange={(e) => handleChange(item.field, e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal transition-all"
+                      className={inputClass(item.field)}
                     />
                   </div>
                 ))}
@@ -403,18 +437,18 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
                 Détails du Vérin
               </div>
               <div className="p-6 space-y-4">
-                <div>
-                  <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">Désignation vérin</label>
-                  <input type="text" value={formData.designation} onChange={(e) => handleChange('designation', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
+                <div data-error={formErrors.designation || undefined}>
+                  <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">Désignation vérin{requiredStar('designation')}</label>
+                  <input type="text" value={formData.designation} onChange={(e) => handleChange('designation', e.target.value)} className={inputClass('designation')} />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">N° de série</label>
                     <input type="text" value={formData.nSerie} onChange={(e) => handleChange('nSerie', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">Marque</label>
-                    <input type="text" value={formData.marque} onChange={(e) => handleChange('marque', e.target.value)} className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal" />
+                  <div data-error={formErrors.marque || undefined}>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-1.5 uppercase tracking-tighter">Marque{requiredStar('marque')}</label>
+                    <input type="text" value={formData.marque} onChange={(e) => handleChange('marque', e.target.value)} className={inputClass('marque')} />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -565,8 +599,9 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
                     <div className="flex-1 flex items-center gap-2">
                       <input
                         type="text"
+                        inputMode="decimal"
                         value={formData.course}
-                        onChange={(e) => handleChange('course', e.target.value)}
+                        onChange={(e) => handleNumericChange('course', e.target.value)}
                         className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal"
                       />
                       <span className="text-[11px] font-bold text-gray-400">MM</span>
@@ -577,8 +612,9 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
                     <div className="flex-1 flex items-center gap-2">
                       <input
                         type="text"
+                        inputMode="decimal"
                         value={formData.diametretige}
-                        onChange={(e) => handleChange('diametretige', e.target.value)}
+                        onChange={(e) => handleNumericChange('diametretige', e.target.value)}
                         className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal"
                       />
                       <span className="text-[11px] font-bold text-gray-400">MM</span>
@@ -589,8 +625,9 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
                     <div className="flex-1 flex items-center gap-2">
                       <input
                         type="text"
+                        inputMode="decimal"
                         value={formData.diametrecylindre}
-                        onChange={(e) => handleChange('diametrecylindre', e.target.value)}
+                        onChange={(e) => handleNumericChange('diametrecylindre', e.target.value)}
                         className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal"
                       />
                       <span className="text-[11px] font-bold text-gray-400">MM</span>
@@ -601,8 +638,9 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
                     <div className="flex-1 flex items-center gap-2">
                       <input
                         type="text"
+                        inputMode="decimal"
                         value={formData.pressiontravail}
-                        onChange={(e) => handleChange('pressiontravail', e.target.value)}
+                        onChange={(e) => handleNumericChange('pressiontravail', e.target.value)}
                         className="flex-1 h-9 border border-gray-200 rounded-[4px] px-3 text-xs outline-none focus:border-brand-teal"
                       />
                       <span className="text-[11px] font-bold text-gray-400">BAR</span>
@@ -722,6 +760,20 @@ const CylinderRepairRequest: React.FC<CylinderRepairRequestProps> = ({ onNavigat
                   <span className="text-[12px] font-bold text-gray-400 group-hover:text-gray-900 transition-colors">Non, procéder directement à la réparation.</span>
                 </label>
               </div>
+            </div>
+
+            {/* Consentement RGPD */}
+            <div className={`flex items-start gap-3 p-4 rounded-[10px] border ${formErrors.consentDonnees ? 'border-red-500 bg-red-50/50' : 'border-gray-200 bg-white'}`} data-error={formErrors.consentDonnees || undefined}>
+              <input
+                type="checkbox"
+                checked={formData.consentDonnees}
+                onChange={(e) => handleChange('consentDonnees', e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-brand-teal cursor-pointer"
+              />
+              <span className="text-[12px] text-gray-600 leading-relaxed">
+                J'accepte que Secodi conserve mes données pour traiter ma demande.{' '}
+                <a href="/politique-de-confidentialite" target="_blank" className="text-brand-blue font-bold hover:underline">Politique de confidentialité</a>.
+              </span>
             </div>
 
             {/* Bottom Final Action */}

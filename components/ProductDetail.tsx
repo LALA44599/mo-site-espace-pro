@@ -160,7 +160,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-20 items-stretch">
           <div className="lg:col-span-8">
             <h2 className="text-[15px] font-black text-gray-900 mb-6 uppercase tracking-widest border-b-2 border-brand-blue w-fit pb-1">Spécifications Techniques</h2>
             <div className="border border-gray-100 rounded-[5px] overflow-hidden shadow-sm">

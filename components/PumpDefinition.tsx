@@ -53,11 +53,47 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
     contactAddress: '',
     contactPhone: '',
     contactEmail: '',
-    additionalInfo: ''
+    additionalInfo: '',
+    consentDonnees: false
   });
 
   const [approxCyl, setApproxCyl] = useState('—');
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [formErrors, setFormErrors] = useState<Record<string, boolean>>({});
+
+  // Champs numériques : n'acceptent que chiffres, point, virgule et signe moins
+  const numericFields = ['e', 'h', 'l', 'c', 'shaftDia', 'fl_c', 'fl_o', 'fl_d', 'fl_e', 'fl_a', 'fl_b', 'aspF', 'rpfI', 'rpfJ'];
+
+  const handleNumericChange = (field: string, value: string) => {
+    const filtered = value.replace(/[^0-9.,\-]/g, '');
+    handleChange(field, filtered);
+  };
+
+  // Champs obligatoires pour l'export/envoi
+  const requiredFields = [
+    'e', 'h', 'l',
+    'shaftDia',
+    'fl_c', 'fl_o',
+    'contactName', 'contactCompany', 'contactPhone', 'contactEmail'
+  ];
+
+  const validateForm = (): boolean => {
+    const errors: Record<string, boolean> = {};
+    let isValid = true;
+    for (const field of requiredFields) {
+      if (!formData[field as keyof typeof formData]?.toString().trim()) {
+        errors[field] = true;
+        isValid = false;
+      }
+    }
+    if (!formData.consentDonnees) { errors['consentDonnees'] = true; isValid = false; }
+    setFormErrors(errors);
+    if (!isValid) {
+      const firstErrorField = document.querySelector('[data-error="true"]');
+      firstErrorField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return isValid;
+  };
 
   useEffect(() => {
     // Ensuring numeric string conversion by replacing commas
@@ -77,6 +113,9 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    if (formErrors[field]) {
+      setFormErrors(prev => ({ ...prev, [field]: false }));
+    }
   };
 
   const resetForm = () => {
@@ -94,9 +133,27 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
       contactAddress: '',
       contactPhone: '',
       contactEmail: '',
-      additionalInfo: ''
+      additionalInfo: '',
+      consentDonnees: false
     });
   };
+
+  const inputClass = (field: string) =>
+    `w-full h-9 border rounded-[6px] px-3 text-xs outline-none transition-all ${
+      formErrors[field]
+        ? 'border-brand-red ring-2 ring-brand-red/20'
+        : 'border-gray-200 focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10'
+    }`;
+
+  const inputClassSmall = (field: string) =>
+    `w-full h-8 border rounded-[4px] px-2 text-[11px] outline-none ${
+      formErrors[field]
+        ? 'border-brand-red ring-2 ring-brand-red/20'
+        : 'border-gray-200 focus:border-brand-teal'
+    }`;
+
+  const requiredStar = (field: string) =>
+    requiredFields.includes(field) ? ' *' : '';
 
   const getFlangeText = () => {
     const keys: (keyof typeof formData)[] = ['fl_c', 'fl_o', 'fl_d', 'fl_e', 'fl_a', 'fl_b'];
@@ -112,6 +169,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
   };
 
   const generatePDF = async () => {
+    if (!validateForm()) return;
     const { default: jsPDF } = await import('jspdf');
     const doc = new jsPDF();
 
@@ -248,6 +306,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
   };
 
   const sendToDiscord = async () => {
+    if (!validateForm()) return;
     setSubmitStatus('loading');
 
     const discordWebhookUrl = "https://discordapp.com/api/webhooks/1463853098127851563/1LJ3XHmjcGrrq6ugnbPD1z6k6y-SbqEtjHU2YDXKJ341rNrt1nkiG4WbpUGwuqVIVwKb";
@@ -368,35 +427,38 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.centerDistance}</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.centerDistance}{requiredStar('e')}</label>
                     <input
-                      type="text" placeholder="ex. 3.6"
-                      value={formData.e} onChange={(e) => handleChange('e', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      type="text" inputMode="decimal" placeholder="ex. 3.6"
+                      data-error={formErrors.e || undefined}
+                      value={formData.e} onChange={(e) => handleNumericChange('e', e.target.value)}
+                      className={inputClass('e')}
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.toothHeight}</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.toothHeight}{requiredStar('h')}</label>
                     <input
-                      type="text" placeholder="ex. 0.32"
-                      value={formData.h} onChange={(e) => handleChange('h', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      type="text" inputMode="decimal" placeholder="ex. 0.32"
+                      data-error={formErrors.h || undefined}
+                      value={formData.h} onChange={(e) => handleNumericChange('h', e.target.value)}
+                      className={inputClass('h')}
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.gearLength}</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.gearLength}{requiredStar('l')}</label>
                     <input
-                      type="text" placeholder="ex. 4.2"
-                      value={formData.l} onChange={(e) => handleChange('l', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      type="text" inputMode="decimal" placeholder="ex. 4.2"
+                      data-error={formErrors.l || undefined}
+                      value={formData.l} onChange={(e) => handleNumericChange('l', e.target.value)}
+                      className={inputClass('l')}
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.displacementValue}</label>
                     <input
-                      type="text" placeholder="ex. 14.5"
-                      value={formData.c} onChange={(e) => handleChange('c', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      type="text" inputMode="decimal" placeholder="ex. 14.5"
+                      value={formData.c} onChange={(e) => handleNumericChange('c', e.target.value)}
+                      className={inputClass('c')}
                     />
                   </div>
                 </div>
@@ -521,11 +583,12 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     </svg>
                   </div>
                   <div className="max-w-[140px]">
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">Ø (cm)</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">Ø (cm){requiredStar('shaftDia')}</label>
                     <input
-                      type="text" placeholder="ex. 1.2"
-                      value={formData.shaftDia} onChange={(e) => handleChange('shaftDia', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal"
+                      type="text" inputMode="decimal" placeholder="ex. 1.2"
+                      data-error={formErrors.shaftDia || undefined}
+                      value={formData.shaftDia} onChange={(e) => handleNumericChange('shaftDia', e.target.value)}
+                      className={inputClass('shaftDia')}
                     />
                   </div>
                 </div>
@@ -578,12 +641,12 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     </div>
                     <div className="space-y-3">
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-400 mb-1">C (cm)</label>
-                        <input type="text" placeholder="ex. 0.32" value={formData.fl_c} onChange={(e) => handleChange('fl_c', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                        <label className="block text-[10px] font-bold text-gray-400 mb-1">C (cm){requiredStar('fl_c')}</label>
+                        <input type="text" inputMode="decimal" placeholder="ex. 0.32" data-error={formErrors.fl_c || undefined} value={formData.fl_c} onChange={(e) => handleNumericChange('fl_c', e.target.value)} className={inputClassSmall('fl_c')} />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-400 mb-1">Ø (cm)</label>
-                        <input type="text" placeholder="ex. 0.32" value={formData.fl_o} onChange={(e) => handleChange('fl_o', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                        <label className="block text-[10px] font-bold text-gray-400 mb-1">Ø (cm){requiredStar('fl_o')}</label>
+                        <input type="text" inputMode="decimal" placeholder="ex. 0.32" data-error={formErrors.fl_o || undefined} value={formData.fl_o} onChange={(e) => handleNumericChange('fl_o', e.target.value)} className={inputClassSmall('fl_o')} />
                       </div>
                     </div>
                   </div>
@@ -604,11 +667,11 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     <div className="space-y-3">
                       <div>
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">D (cm)</label>
-                        <input type="text" placeholder="ex. 0.32" value={formData.fl_d} onChange={(e) => handleChange('fl_d', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                        <input type="text" inputMode="decimal" placeholder="ex. 0.32" value={formData.fl_d} onChange={(e) => handleNumericChange('fl_d', e.target.value)} className={inputClassSmall('fl_d')} />
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">E (cm)</label>
-                        <input type="text" placeholder="ex. 0.32" value={formData.fl_e} onChange={(e) => handleChange('fl_e', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                        <input type="text" inputMode="decimal" placeholder="ex. 0.32" value={formData.fl_e} onChange={(e) => handleNumericChange('fl_e', e.target.value)} className={inputClassSmall('fl_e')} />
                       </div>
                     </div>
                   </div>
@@ -626,11 +689,11 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     <div className="space-y-3">
                       <div>
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">A (cm)</label>
-                        <input type="text" placeholder="ex. 0.32" value={formData.fl_a} onChange={(e) => handleChange('fl_a', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                        <input type="text" inputMode="decimal" placeholder="ex. 0.32" value={formData.fl_a} onChange={(e) => handleNumericChange('fl_a', e.target.value)} className={inputClassSmall('fl_a')} />
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">B (cm)</label>
-                        <input type="text" placeholder="ex. 0.32" value={formData.fl_b} onChange={(e) => handleChange('fl_b', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                        <input type="text" inputMode="decimal" placeholder="ex. 0.32" value={formData.fl_b} onChange={(e) => handleNumericChange('fl_b', e.target.value)} className={inputClassSmall('fl_b')} />
                       </div>
                     </div>
                   </div>
@@ -676,7 +739,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                       </div>
                       <div className="max-w-[140px]">
                         <label className="block text-[10px] font-bold text-gray-400 mb-1">F (cm)</label>
-                        <input type="text" placeholder="ex. 0.32" value={formData.aspF} onChange={(e) => handleChange('aspF', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                        <input type="text" inputMode="decimal" placeholder="ex. 0.32" value={formData.aspF} onChange={(e) => handleNumericChange('aspF', e.target.value)} className={inputClassSmall('aspF')} />
                       </div>
                     </div>
                   </div>
@@ -717,11 +780,11 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <label className="block text-[10px] font-bold text-gray-400 mb-1">I (cm)</label>
-                          <input type="text" placeholder="ex. 0.32" value={formData.rpfI} onChange={(e) => handleChange('rpfI', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                          <input type="text" inputMode="decimal" placeholder="ex. 0.32" value={formData.rpfI} onChange={(e) => handleNumericChange('rpfI', e.target.value)} className={inputClassSmall('rpfI')} />
                         </div>
                         <div>
                           <label className="block text-[10px] font-bold text-gray-400 mb-1">J (cm)</label>
-                          <input type="text" placeholder="ex. 0.32" value={formData.rpfJ} onChange={(e) => handleChange('rpfJ', e.target.value)} className="w-full h-8 border border-gray-200 rounded-[4px] px-2 text-[11px] outline-none focus:border-brand-teal" />
+                          <input type="text" inputMode="decimal" placeholder="ex. 0.32" value={formData.rpfJ} onChange={(e) => handleNumericChange('rpfJ', e.target.value)} className={inputClassSmall('rpfJ')} />
                         </div>
                       </div>
                     </div>
@@ -737,19 +800,21 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
               <div className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.fullName}</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.fullName}{requiredStar('contactName')}</label>
                     <input
                       type="text" placeholder="Jean Dupont"
+                      data-error={formErrors.contactName || undefined}
                       value={formData.contactName} onChange={(e) => handleChange('contactName', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      className={inputClass('contactName')}
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.company}</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.company}{requiredStar('contactCompany')}</label>
                     <input
                       type="text" placeholder="Entreprise SA"
+                      data-error={formErrors.contactCompany || undefined}
                       value={formData.contactCompany} onChange={(e) => handleChange('contactCompany', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      className={inputClass('contactCompany')}
                     />
                   </div>
                   <div>
@@ -757,7 +822,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     <input
                       type="text" placeholder="Responsable technique"
                       value={formData.contactPosition} onChange={(e) => handleChange('contactPosition', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      className={inputClass('contactPosition')}
                     />
                   </div>
                   <div>
@@ -765,23 +830,25 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                     <input
                       type="text" placeholder="123 rue de l'Industrie"
                       value={formData.contactAddress} onChange={(e) => handleChange('contactAddress', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      className={inputClass('contactAddress')}
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.phone}</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.phone}{requiredStar('contactPhone')}</label>
                     <input
                       type="tel" placeholder="+33 1 23 45 67 89"
+                      data-error={formErrors.contactPhone || undefined}
                       value={formData.contactPhone} onChange={(e) => handleChange('contactPhone', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      className={inputClass('contactPhone')}
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.email}</label>
+                    <label className="block text-[11px] font-bold text-gray-500 mb-2">{t.pumpDefinition.email}{requiredStar('contactEmail')}</label>
                     <input
                       type="email" placeholder="jean@exemple.com"
+                      data-error={formErrors.contactEmail || undefined}
                       value={formData.contactEmail} onChange={(e) => handleChange('contactEmail', e.target.value)}
-                      className="w-full h-9 border border-gray-200 rounded-[6px] px-3 text-xs outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 transition-all"
+                      className={inputClass('contactEmail')}
                     />
                   </div>
                 </div>
@@ -802,6 +869,20 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
               </div>
             </div>
 
+            {/* Consentement RGPD */}
+            <div className={`flex items-start gap-3 p-4 rounded-[10px] border ${formErrors.consentDonnees ? 'border-red-500 bg-red-50/50' : 'border-gray-200 bg-white'}`} data-error={formErrors.consentDonnees || undefined}>
+              <input
+                type="checkbox"
+                checked={formData.consentDonnees}
+                onChange={(e) => handleChange('consentDonnees', e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-brand-teal cursor-pointer"
+              />
+              <span className="text-[12px] text-gray-600 leading-relaxed">
+                J'accepte que Secodi conserve mes données pour traiter ma demande.{' '}
+                <a href="/politique-de-confidentialite" target="_blank" className="text-brand-blue font-bold hover:underline">Politique de confidentialité</a>.
+              </span>
+            </div>
+
             {/* Bottom Actions */}
             <div className="flex justify-center gap-4">
               <button
@@ -819,7 +900,7 @@ const PumpDefinition: React.FC<PumpDefinitionProps> = ({
                 {t.pumpDefinition.resetAll}
               </button>
               <button
-                onClick={() => alert('Votre demande a été envoyée avec succès!')}
+                onClick={() => { if (validateForm()) alert('Votre demande a été envoyée avec succès!'); }}
                 className="flex items-center gap-2 px-6 py-3 bg-brand-teal text-white rounded-[8px] text-[12px] font-bold uppercase tracking-wider hover:bg-[#38b19a] transition-all shadow-md"
               >
                 <ChevronRight size={18} />
