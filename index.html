@@ -4,35 +4,59 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Secodi - Expertise Moteur, Hydac et Transmission</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Secodi - Pièces Détachées Hydrauliques, Moteurs & Transmissions | Expert B2B</title>
+    <meta name="description" content="Secodi, votre expert en pièces détachées hydrauliques, moteurs et transmissions. Catalogue B2B : pompes, vérins, distributeurs, filtres. Réparation et service après-vente. Devis en ligne." />
+    <meta name="keywords" content="pièces hydrauliques, pompes hydrauliques, vérins, moteurs hydrauliques, transmissions, Bosch Rexroth, Parker, Danfoss, réparation hydraulique, B2B" />
+    <meta name="author" content="Secodi" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://mo-site-espace-pro2.vercel.app/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mo-site-espace-pro2.vercel.app/" />
+    <meta property="og:title" content="Secodi - Pièces Détachées Hydrauliques, Moteurs & Transmissions" />
+    <meta property="og:description" content="Expert B2B en pièces détachées hydrauliques. Catalogue complet : pompes, vérins, distributeurs. Réparation et devis en ligne." />
+    <meta property="og:image" content="https://mo-site-espace-pro2.vercel.app/assets/logo-secodi-new.png" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Secodi" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Secodi - Pièces Détachées Hydrauliques, Moteurs & Transmissions" />
+    <meta name="twitter:description" content="Expert B2B en pièces détachées hydrauliques. Catalogue complet : pompes, vérins, distributeurs. Réparation et devis en ligne." />
+    <meta name="twitter:image" content="https://mo-site-espace-pro2.vercel.app/assets/logo-secodi-new.png" />
+
+    <!-- Structured Data JSON-LD -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Secodi",
+      "url": "https://mo-site-espace-pro2.vercel.app",
+      "logo": "https://mo-site-espace-pro2.vercel.app/assets/logo-secodi-new.png",
+      "description": "Expert en pièces détachées hydrauliques, moteurs et transmissions pour professionnels.",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+33-2-40-95-13-13",
+        "contactType": "customer service",
+        "availableLanguage": ["French", "English"]
+      }
+    }
+    </script>
+
+    <!-- Preconnect pour accélérer le chargement des ressources externes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://esm.sh" />
+    <link rel="dns-prefetch" href="https://client.crisp.chat" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/assets/logo-secodi-new.png" />
+    <link rel="apple-touch-icon" href="/assets/logo-secodi-new.png" />
+
+    <!-- Google Fonts + CSS compilé via Vite/PostCSS (Tailwind compilé, plus de CDN) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/index.css">
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              brand: {
-                teal: '#49C5B1',
-                blue: '#00529B',
-                white: '#FFFFFF',
-                black: '#000000',
-                red: '#DC2626',
-                gray: '#6B7A90',
-                'light-gray': '#E5E7EB',
-                'blue-50': 'rgba(0, 82, 155, 0.5)',
-                'teal-50': 'rgba(73, 197, 177, 0.5)',
-                'gray-50': 'rgba(107, 122, 144, 0.5)',
-              }
-            },
-            fontFamily: {
-              sans: ['Inter', 'sans-serif'],
-            },
-          }
-        }
-      }
-    </script>
     <script type="importmap">
     {
       "imports": {
@@ -44,19 +68,27 @@
       }
     }
     </script>
+    <!-- Crisp Chat : chargement différé après le rendu initial -->
     <script type="text/javascript">
       window.$crisp=[];
       window.CRISP_WEBSITE_ID="436d5e69-a657-48cf-813e-1866e82a417d";
-      (function(){
-        d=document;
-        s=d.createElement("script");
+      window.addEventListener('load', function(){
+        var d=document;
+        var s=d.createElement("script");
         s.src="https://client.crisp.chat/l.js";
         s.async=1;
         d.getElementsByTagName("head")[0].appendChild(s);
-      })();
+      });
     </script>
   </head>
   <body class="bg-brand-white overflow-x-hidden">
+    <!-- Noscript fallback pour SEO -->
+    <noscript>
+      <div style="padding:2rem;text-align:center;font-family:sans-serif;">
+        <h1>Secodi - Pièces Détachées Hydrauliques</h1>
+        <p>Votre expert en pièces détachées hydrauliques, moteurs et transmissions. Ce site nécessite JavaScript.</p>
+      </div>
+    </noscript>
     <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>

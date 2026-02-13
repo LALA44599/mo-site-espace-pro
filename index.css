@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Custom styles */
 body {
   font-family: 'Inter', sans-serif;
@@ -7,8 +11,4 @@ body {
 
 .bg-utility {
   background-color: #00529B;
-}
-
-.text-brand-gray {
-  color: #6B7A90;
 }

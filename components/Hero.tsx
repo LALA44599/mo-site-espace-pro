@@ -100,6 +100,9 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
               src={currentSlideData.image}
               alt={currentSlideData.title}
               className="w-full h-auto object-contain"
+              width="440"
+              height="400"
+              loading="eager"
               onError={(e) => {
                 if (currentSlideData.imageFallback) {
                   e.currentTarget.src = currentSlideData.imageFallback;
@@ -109,14 +112,17 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
           </div>
 
           {/* Slider Dots */}
-          <div className="absolute bottom-10 left-12 flex space-x-2">
+          <div className="absolute bottom-10 left-12 flex space-x-2" role="tablist" aria-label="Navigation du carrousel">
             {availableSlides.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentSlide(index)}
-                className={`w-2.5 h-2.5 rounded-full transition-all ${currentSlide === index
+                aria-label={`Diapositive ${index + 1}`}
+                aria-selected={currentSlide === index}
+                role="tab"
+                className={`h-3 rounded-full transition-all ${currentSlide === index
                   ? 'bg-brand-black w-8'
-                  : 'bg-brand-gray-50 hover:bg-brand-gray'
+                  : 'w-3 bg-brand-gray-50 hover:bg-brand-gray'
                   }`}
               />
             ))}
@@ -131,12 +137,12 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
             <div className="absolute top-4 right-4 bg-brand-blue text-brand-white text-[10px] font-black px-3 py-1 rounded">5% Off</div>
             <div className="relative z-10">
               <span className="text-[10px] font-black text-brand-black tracking-[0.2em] uppercase block mb-2">{t.hero.webExclusive}</span>
-              <h3 className="text-[20px] font-black text-brand-blue mb-8 leading-tight">{t.hero.onPumps}<br />DANA</h3>
+              <h2 className="text-[20px] font-black text-brand-blue mb-8 leading-tight">{t.hero.onPumps}<br />DANA</h2>
               <button className="bg-brand-teal text-brand-white px-10 py-4 rounded-[5px] text-[13px] font-bold inline-flex items-center justify-center gap-2 group-hover:bg-brand-blue transition-colors shadow-lg tracking-wider">
                 {t.hero.order} <ArrowRight size={16} />
               </button>
             </div>
-            <img src="/assets/dana-promo.png" className="absolute right-[-20px] bottom-[-10px] w-[55%] object-contain" alt="DANA" />
+            <img src="/assets/dana-promo.png" className="absolute right-[-20px] bottom-[-10px] w-[55%] object-contain" alt="Pompes DANA" width="200" height="180" loading="lazy" />
           </div>
 
           {/* Promo Card 2: Pumps */}
@@ -145,19 +151,19 @@ const Hero: React.FC<HeroProps> = ({ onNavigateCatalog, onNavigateRegister, isLo
 
             {/* Logo Bosch Rexroth - Top center, smaller */}
             <div className="absolute top-4 left-1/2 -translate-x-1/2 w-20 h-20 flex items-center justify-center z-20">
-              <img src="/assets/logo-bosch-rexroth.png" className="w-full h-full object-contain" alt="Bosch Rexroth" />
+              <img src="/assets/logo-bosch-rexroth.png" className="w-full h-full object-contain" alt="Bosch Rexroth" width="80" height="80" loading="lazy" />
             </div>
 
             <div className="relative z-10">
               <span className="text-[10px] font-black text-brand-black tracking-[0.2em] uppercase block mb-2">{t.hero.webExclusive}</span>
-              <h3 className="text-[20px] font-black text-brand-blue mb-8 leading-tight">{t.hero.onPumps}<br />{t.hero.hydraulic}</h3>
+              <h2 className="text-[20px] font-black text-brand-blue mb-8 leading-tight">{t.hero.onPumps}<br />{t.hero.hydraulic}</h2>
               <button className="bg-brand-teal text-brand-white px-10 py-4 rounded-[5px] text-[13px] font-bold inline-flex items-center justify-center gap-2 group-hover:bg-brand-blue transition-colors shadow-lg tracking-wider">
                 {t.hero.order} <ArrowRight size={16} />
               </button>
             </div>
 
             {/* Pump image - Bottom right */}
-            <img src="/assets/pompe-hydraulique-promo.png" className="absolute right-2 bottom-2 w-[38%] object-contain" alt="Hydraulic pump" />
+            <img src="/assets/pompe-hydraulique-promo.png" className="absolute right-2 bottom-2 w-[38%] object-contain" alt="Pompe hydraulique" width="150" height="150" loading="lazy" />
           </div>
 
         </div>

@@ -129,7 +129,7 @@ const Footer: React.FC<FooterProps> = ({
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-5 gap-12">
           {/* Contact */}
           <div className="col-span-1 text-brand-white">
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.contactUs}</h4>
+            <h3 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.contactUs}</h3>
             <div className="space-y-6 text-sm">
               <div>
                 <span className="block text-brand-white opacity-50 mb-1 text-[11px]">{t.footerSection.phone}</span>
@@ -146,9 +146,9 @@ const Footer: React.FC<FooterProps> = ({
               <div className="pt-4">
                 <span className="block mb-4 text-[11px] opacity-50 uppercase">{t.footerSection.followUs}</span>
                 <div className="flex space-x-4">
-                  <Linkedin size={20} className="cursor-pointer hover:text-brand-teal transition-colors" onClick={onNavigateLinkedIn} />
-                  <Facebook size={20} className="cursor-pointer hover:text-brand-teal transition-colors" onClick={onNavigateFacebook} />
-                  <Youtube size={20} className="cursor-pointer hover:text-brand-teal transition-colors" onClick={onNavigateYouTube} />
+                  <button aria-label="LinkedIn" onClick={onNavigateLinkedIn} className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-brand-teal/20 transition-colors bg-transparent border-none text-brand-white cursor-pointer"><Linkedin size={20} /></button>
+                  <button aria-label="Facebook" onClick={onNavigateFacebook} className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-brand-teal/20 transition-colors bg-transparent border-none text-brand-white cursor-pointer"><Facebook size={20} /></button>
+                  <button aria-label="YouTube" onClick={onNavigateYouTube} className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-brand-teal/20 transition-colors bg-transparent border-none text-brand-white cursor-pointer"><Youtube size={20} /></button>
                 </div>
               </div>
             </div>
@@ -156,7 +156,7 @@ const Footer: React.FC<FooterProps> = ({
 
           {/* Links 1 */}
           <div>
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.secodi}</h4>
+            <h3 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.secodi}</h3>
             <ul className="text-sm space-y-4 text-brand-white/70">
               <li><button onClick={onNavigateCatalog} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.products}</button></li>
               <li><button onClick={onNavigateBrands} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.brands}</button></li>
@@ -169,7 +169,7 @@ const Footer: React.FC<FooterProps> = ({
 
           {/* Links 2 */}
           <div>
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.customerService}</h4>
+            <h3 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.customerService}</h3>
             <ul className="text-sm space-y-4 text-brand-white/70">
               <li><button onClick={onNavigateDashboard} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.myAccount}</button></li>
               <li><button onClick={onNavigateTracking} className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.orderTracking}</button></li>
@@ -181,7 +181,7 @@ const Footer: React.FC<FooterProps> = ({
 
           {/* Links 3 */}
           <div>
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.about}</h4>
+            <h3 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.about}</h3>
             <ul className="text-sm space-y-4 text-brand-white/70">
               <li><button className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.ourExpertise}</button></li>
               <li><button className="hover:text-brand-teal transition-colors text-left tracking-tight">{t.footerSection.ourWorkshops}</button></li>
@@ -192,7 +192,7 @@ const Footer: React.FC<FooterProps> = ({
 
           {/* Newsletter */}
           <div className="col-span-1">
-            <h4 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.newsletter}</h4>
+            <h3 className="font-bold text-base mb-8 tracking-wide uppercase">{t.footerSection.newsletter}</h3>
             <div className="relative mb-4">
               <input
                 type="email"
@@ -238,8 +238,10 @@ const Footer: React.FC<FooterProps> = ({
         <div className="max-w-7xl mx-auto px-4 mt-16 pt-8 border-t border-brand-white/10 flex items-center gap-6">
           <img
             src="/assets/logo-secodi-new.png"
-            alt="Secodi"
+            alt="Secodi - Accueil"
             className="h-10 w-auto cursor-pointer"
+            width="140"
+            height="40"
             onClick={onNavigateHome}
           />
           <div className="h-10 w-[1px] bg-brand-white opacity-20"></div>

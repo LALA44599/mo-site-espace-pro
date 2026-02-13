@@ -29,7 +29,8 @@ const MobileCartPage: React.FC<MobileCartPageProps> = ({
       <div className="sticky top-0 z-[50] bg-white border-b border-brand-light-gray px-4 py-3 flex items-center gap-3 shadow-sm">
         <button
           onClick={onBack}
-          className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+          aria-label="Retour"
+          className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
         >
           <ArrowLeft size={22} className="text-brand-black" />
         </button>
@@ -51,7 +52,7 @@ const MobileCartPage: React.FC<MobileCartPageProps> = ({
             {items.map((item) => (
               <div key={item.id} className="p-4 flex gap-4">
                 <div className="w-20 h-20 border border-gray-100 rounded-lg bg-gray-50 flex-shrink-0 overflow-hidden flex items-center justify-center">
-                  <img src={item.image} alt={item.name} className="max-w-[80%] max-h-[80%] object-contain" />
+                  <img src={item.image} alt={item.name} className="max-w-[80%] max-h-[80%] object-contain" width="64" height="64" loading="lazy" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="text-[12px] font-black text-gray-900 leading-tight uppercase truncate">{item.name}</h3>
@@ -69,14 +70,16 @@ const MobileCartPage: React.FC<MobileCartPageProps> = ({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => onUpdateQty(item.id, -1)}
-                        className="w-8 h-8 rounded-full border border-brand-light-gray flex items-center justify-center hover:bg-gray-100 transition-colors"
+                        aria-label="Diminuer la quantité"
+                        className="w-11 h-11 rounded-full border border-brand-light-gray flex items-center justify-center hover:bg-gray-100 transition-colors"
                       >
                         <Minus size={14} />
                       </button>
                       <span className="text-[13px] font-black w-6 text-center">{item.quantity}</span>
                       <button
                         onClick={() => onUpdateQty(item.id, 1)}
-                        className="w-8 h-8 rounded-full border border-brand-light-gray flex items-center justify-center hover:bg-gray-100 transition-colors"
+                        aria-label="Augmenter la quantité"
+                        className="w-11 h-11 rounded-full border border-brand-light-gray flex items-center justify-center hover:bg-gray-100 transition-colors"
                       >
                         <Plus size={14} />
                       </button>

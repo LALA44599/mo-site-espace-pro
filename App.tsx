@@ -1,39 +1,44 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import Header from './components/Header';
-import Hero from '././components/Hero';
-import ProductSection from './components/ProductSection';
-import Partners from './components/Partners';
-import Services from './components/Services';
-import SupportCards from './components/SupportCards';
+import Hero from './components/Hero';
 import Footer from './components/Footer';
-import Dashboard, { TabId } from './components/Dashboard';
-import Checkout from './components/Checkout';
-import Brands from './components/Brands';
-import RepairService from './components/RepairService';
-import PumpDefinition from './components/PumpDefinition';
-import RepairRequest from './components/RepairRequest';
-import CylinderRepairRequest from './components/CylinderRepairRequest';
-import ProductDetail from './components/ProductDetail';
-import Catalog from './components/Catalog';
-import Contact from './components/Contact';
-import Register from './components/Register';
-import ExplodedViews from './components/ExplodedViews';
-import BulkOrder from './components/BulkOrder';
-import QuotesList from './components/QuotesList';
-import MobileWishlistPage from './components/MobileWishlistPage';
-import MobileCartPage from './components/MobileCartPage';
-import MobileLoginPage from './components/MobileLoginPage';
-import Recrutement from './components/Recrutement';
-import SupportsOverview from './components/SupportsOverview';
-import FAQ from './components/FAQ';
-import ShippingInfo from './components/ShippingInfo';
-import ForgotPasswordPopup from './components/ForgotPasswordPopup';
-import EnterCodePopup from './components/EnterCodePopup';
-import ResetPasswordPopup from './components/ResetPasswordPopup';
-import SuccessResetPopup from './components/SuccessResetPopup';
 import { PRODUCTS } from './constants';
 import { Product, CartItem } from './types';
+
+// Composants chargés à la demande (code splitting)
+const ProductSection = lazy(() => import('./components/ProductSection'));
+const Partners = lazy(() => import('./components/Partners'));
+const Services = lazy(() => import('./components/Services'));
+const SupportCards = lazy(() => import('./components/SupportCards'));
+const Dashboard = lazy(() => import('./components/Dashboard'));
+const Checkout = lazy(() => import('./components/Checkout'));
+const Brands = lazy(() => import('./components/Brands'));
+const RepairService = lazy(() => import('./components/RepairService'));
+const PumpDefinition = lazy(() => import('./components/PumpDefinition'));
+const RepairRequest = lazy(() => import('./components/RepairRequest'));
+const CylinderRepairRequest = lazy(() => import('./components/CylinderRepairRequest'));
+const ProductDetail = lazy(() => import('./components/ProductDetail'));
+const Catalog = lazy(() => import('./components/Catalog'));
+const Contact = lazy(() => import('./components/Contact'));
+const Register = lazy(() => import('./components/Register'));
+const ExplodedViews = lazy(() => import('./components/ExplodedViews'));
+const BulkOrder = lazy(() => import('./components/BulkOrder'));
+const QuotesList = lazy(() => import('./components/QuotesList'));
+const MobileWishlistPage = lazy(() => import('./components/MobileWishlistPage'));
+const MobileCartPage = lazy(() => import('./components/MobileCartPage'));
+const MobileLoginPage = lazy(() => import('./components/MobileLoginPage'));
+const Recrutement = lazy(() => import('./components/Recrutement'));
+const SupportsOverview = lazy(() => import('./components/SupportsOverview'));
+const FAQ = lazy(() => import('./components/FAQ'));
+const ShippingInfo = lazy(() => import('./components/ShippingInfo'));
+const ForgotPasswordPopup = lazy(() => import('./components/ForgotPasswordPopup'));
+const EnterCodePopup = lazy(() => import('./components/EnterCodePopup'));
+const ResetPasswordPopup = lazy(() => import('./components/ResetPasswordPopup'));
+const SuccessResetPopup = lazy(() => import('./components/SuccessResetPopup'));
+
+// Import du type TabId depuis Dashboard (type-only, pas dans le bundle)
+type TabId = 'dashboard' | 'history' | 'tracking' | 'navigation' | 'account' | 'enterprise';
 
 const App: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -232,6 +237,8 @@ const App: React.FC = () => {
         onLogout={handleLogout}
       />
 
+      <Suspense fallback={<div className="flex-1 flex items-center justify-center py-20"><div className="w-8 h-8 border-4 border-brand-teal border-t-transparent rounded-full animate-spin" /></div>}>
+
       {resetFlowStep === 'forgot' && (
         <ForgotPasswordPopup onClose={() => setResetFlowStep('none')} onBackToLogin={() => setResetFlowStep('none')} onSendCode={() => setResetFlowStep('code')} />
       )}
@@ -390,6 +397,8 @@ const App: React.FC = () => {
           />
         )}
       </main>
+
+      </Suspense>
 
       <Footer
         onNavigateHome={navigateToHome}

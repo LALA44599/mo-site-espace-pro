@@ -22,7 +22,11 @@ export default defineConfig(({ mode }) => {
       build: {
         rollupOptions: {
           output: {
-            manualChunks: undefined
+            manualChunks: {
+              'vendor-react': ['react', 'react-dom'],
+              'vendor-pdf': ['jspdf', 'html2canvas'],
+              'vendor-icons': ['lucide-react'],
+            }
           }
         }
       }

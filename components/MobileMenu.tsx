@@ -54,10 +54,11 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
       <div className="fixed inset-y-0 left-0 w-[85%] max-w-[360px] bg-white z-[501] shadow-2xl flex flex-col animate-in slide-in-from-left duration-300">
         {/* Header du menu */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-brand-light-gray bg-brand-blue">
-          <img src="/assets/logo-secodi.png" alt="Secodi" className="h-8 brightness-0 invert" />
+          <img src="/assets/logo-secodi.png" alt="Secodi" className="h-8 brightness-0 invert" width="120" height="32" />
           <button
             onClick={onClose}
-            className="w-10 h-10 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-colors"
+            aria-label="Fermer le menu"
+            className="w-11 h-11 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-colors"
           >
             <X size={24} />
           </button>

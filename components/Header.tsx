@@ -257,14 +257,15 @@ const Header: React.FC<HeaderProps> = ({
           {/* Mobile: Hamburger + Logo */}
           <div className="flex items-center gap-3">
             <button
-              className="lg:hidden w-10 h-10 flex items-center justify-center text-white hover:text-brand-teal transition-colors"
+              aria-label="Ouvrir le menu de navigation"
+              className="lg:hidden w-11 h-11 flex items-center justify-center text-white hover:text-brand-teal transition-colors"
               onClick={() => setIsMobileMenuOpen(true)}
             >
               <Menu size={26} />
             </button>
-            <div className="flex-shrink-0 cursor-pointer" onClick={onNavigateHome}>
-              <img src="/assets/logo-secodi-new.png" alt="Secodi" className="h-8 lg:h-11 w-auto" />
-            </div>
+            <a href="#" className="flex-shrink-0 cursor-pointer" onClick={(e) => { e.preventDefault(); onNavigateHome(); }} aria-label="Secodi - Accueil">
+              <img src="/assets/logo-secodi-new.png" alt="Secodi - Accueil" className="h-8 lg:h-11 w-auto" width="140" height="44" />
+            </a>
           </div>
 
           <div ref={searchRef} className="hidden lg:block flex-1 max-w-3xl relative">
@@ -280,7 +281,7 @@ const Header: React.FC<HeaderProps> = ({
                 }}
                 onFocus={() => searchQuery.length >= 1 && setShowSearchResults(true)}
               />
-              <div className="text-brand-black p-2 cursor-pointer hover:text-brand-teal transition-colors"><Search size={22} /></div>
+              <button aria-label="Rechercher" className="text-brand-black p-2 cursor-pointer hover:text-brand-teal transition-colors bg-transparent border-none"><Search size={22} /></button>
             </div>
 
             {/* Dropdown des résultats de recherche */}
@@ -338,8 +339,8 @@ const Header: React.FC<HeaderProps> = ({
           </div>
 
           <div className="flex items-center space-x-3 lg:space-x-5 text-brand-white">
-            <div ref={accountRef} className="flex items-center gap-3 cursor-pointer relative group" onClick={handleAccountClick}>
-              <div className="w-9 h-9 lg:w-10 lg:h-10 bg-brand-white rounded-full flex items-center justify-center text-brand-black shadow-sm group-hover:bg-brand-teal group-hover:text-white transition-colors">
+            <button ref={accountRef} aria-label="Mon compte" className="flex items-center gap-3 cursor-pointer relative group bg-transparent border-none text-brand-white" onClick={handleAccountClick}>
+              <div className="w-11 h-11 bg-brand-white rounded-full flex items-center justify-center text-brand-black shadow-sm group-hover:bg-brand-teal group-hover:text-white transition-colors">
                 <User size={20} />
               </div>
               <div className="hidden lg:flex flex-col">
@@ -356,10 +357,10 @@ const Header: React.FC<HeaderProps> = ({
                   />
                 </div>
               )}
-            </div>
+            </button>
 
-            <div ref={wishlistRef} className="relative cursor-pointer group" onClick={handleHeartClick}>
-              <div className={`w-9 h-9 lg:w-10 lg:h-10 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'wishlist' ? 'text-brand-red bg-brand-light-gray' : 'text-brand-black'}`}>
+            <button ref={wishlistRef} aria-label="Liste de souhaits" className="relative cursor-pointer group bg-transparent border-none" onClick={handleHeartClick}>
+              <div className={`w-11 h-11 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'wishlist' ? 'text-brand-red bg-brand-light-gray' : 'text-brand-black'}`}>
                 <Heart size={20} className={wishlistItems.length > 0 ? 'fill-brand-red text-brand-red' : ''} />
               </div>
               {wishlistItems.length > 0 && (
@@ -378,10 +379,10 @@ const Header: React.FC<HeaderProps> = ({
                   />
                 </div>
               )}
-            </div>
+            </button>
 
-            <div ref={cartRef} className="relative cursor-pointer group" onClick={handleCartClick}>
-              <div className={`w-9 h-9 lg:w-10 lg:h-10 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'cart' ? 'bg-brand-teal text-white' : 'text-brand-black'}`}>
+            <button ref={cartRef} aria-label="Panier" className="relative cursor-pointer group bg-transparent border-none" onClick={handleCartClick}>
+              <div className={`w-11 h-11 bg-brand-white rounded-full flex items-center justify-center shadow-sm group-hover:bg-brand-teal transition-colors ${activePopup === 'cart' ? 'bg-brand-teal text-white' : 'text-brand-black'}`}>
                 <ShoppingCart size={20} />
               </div>
               {cartItems.length > 0 && (
@@ -401,7 +402,7 @@ const Header: React.FC<HeaderProps> = ({
                   />
                 </div>
               )}
-            </div>
+            </button>
           </div>
         </div>
       </div>

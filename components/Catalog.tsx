@@ -64,6 +64,8 @@ const Catalog: React.FC<CatalogProps> = ({
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   // État pour les filtres de type de produit
   const [selectedProductTypes, setSelectedProductTypes] = useState<string[]>([]);
+  // État pour les filtres de disponibilité
+  const [selectedStockStatuses, setSelectedStockStatuses] = useState<string[]>([]);
   // État pour les onglets (quand pas de catégorie sélectionnée)
   const [activeTab, setActiveTab] = useState<'nouveautes' | 'meilleures-ventes' | 'promotions'>('nouveautes');
 
@@ -80,24 +82,32 @@ const Catalog: React.FC<CatalogProps> = ({
 
   const categoriesToShow = filterBrand ? uniqueCategories : defaultCategories;
 
-  // Filtrer les produits selon la catégorie, les marques, les types et l'onglet actif
+  // Helper pour déterminer le statut de stock d'un produit
+  const getProductStockStatus = (p: Product): string => {
+    if (p.stockStatus === 'not-stocked') return 'not-stocked';
+    if (p.stock && p.stock > 0) return 'in-stock';
+    return 'on-order';
+  };
+
+  // Filtrer les produits selon la catégorie, les marques, les types, la dispo et l'onglet actif
   const filteredProducts = useMemo(() => {
     let products = displayProducts;
 
     if (selectedCategory) {
-      // Si une catégorie est sélectionnée, filtrer par catégorie et marques
       products = products.filter(p => p.category === selectedCategory);
 
       if (selectedBrands.length > 0) {
         products = products.filter(p => selectedBrands.includes(p.brand));
       }
 
-      // Filtrer par type de produit si des types sont sélectionnés
       if (selectedProductTypes.length > 0) {
         products = products.filter(p => p.productType && selectedProductTypes.includes(p.productType));
       }
+
+      if (selectedStockStatuses.length > 0) {
+        products = products.filter(p => selectedStockStatuses.includes(getProductStockStatus(p)));
+      }
     } else {
-      // Si pas de catégorie, appliquer le tri selon l'onglet
       switch (activeTab) {
         case 'meilleures-ventes':
           products = [...products].sort((a, b) => (b.stock || 0) - (a.stock || 0));
@@ -112,7 +122,7 @@ const Catalog: React.FC<CatalogProps> = ({
     }
 
     return products;
-  }, [displayProducts, selectedCategory, selectedBrands, selectedProductTypes, activeTab]);
+  }, [displayProducts, selectedCategory, selectedBrands, selectedProductTypes, selectedStockStatuses, activeTab]);
 
   // Obtenir les marques disponibles pour la catégorie sélectionnée
   const availableBrands = useMemo(() => {
@@ -122,12 +132,15 @@ const Catalog: React.FC<CatalogProps> = ({
     return Array.from(new Set(productsInCategory.map(p => p.brand))).sort();
   }, [displayProducts, selectedCategory]);
 
-  // Obtenir les types de produits disponibles pour la catégorie et marque sélectionnées
+  // Obtenir les types de produits disponibles (tient compte des marques sélectionnées)
   const availableProductTypes = useMemo(() => {
     if (!selectedCategory) return [];
-    const productsInCategory = displayProducts.filter(p => p.category === selectedCategory);
-    return Array.from(new Set(productsInCategory.map(p => p.productType).filter(Boolean) as string[])).sort();
-  }, [displayProducts, selectedCategory]);
+    let products = displayProducts.filter(p => p.category === selectedCategory);
+    if (selectedBrands.length > 0) {
+      products = products.filter(p => selectedBrands.includes(p.brand));
+    }
+    return Array.from(new Set(products.map(p => p.productType).filter(Boolean) as string[])).sort();
+  }, [displayProducts, selectedCategory, selectedBrands]);
 
   // Pagination
   const PRODUCTS_PER_PAGE = 8;
@@ -139,6 +152,7 @@ const Catalog: React.FC<CatalogProps> = ({
     setSelectedCategory(category);
     setSelectedBrands([]);
     setSelectedProductTypes([]);
+    setSelectedStockStatuses([]);
     setCurrentPage(1);
   };
 
@@ -147,6 +161,7 @@ const Catalog: React.FC<CatalogProps> = ({
     setSelectedCategory(null);
     setSelectedBrands([]);
     setSelectedProductTypes([]);
+    setSelectedStockStatuses([]);
     setCurrentPage(1);
   };
 
@@ -156,6 +171,7 @@ const Catalog: React.FC<CatalogProps> = ({
         ? prev.filter(b => b !== brand)
         : [...prev, brand]
     );
+    setSelectedProductTypes([]);
     setCurrentPage(1);
   };
 
@@ -167,6 +183,24 @@ const Catalog: React.FC<CatalogProps> = ({
     );
     setCurrentPage(1);
   };
+
+  const handleStockStatusToggle = (status: string) => {
+    setSelectedStockStatuses(prev =>
+      prev.includes(status)
+        ? prev.filter(s => s !== status)
+        : [...prev, status]
+    );
+    setCurrentPage(1);
+  };
+
+  const handleClearAllFilters = () => {
+    setSelectedBrands([]);
+    setSelectedProductTypes([]);
+    setSelectedStockStatuses([]);
+    setCurrentPage(1);
+  };
+
+  const hasActiveFilters = selectedBrands.length > 0 || selectedProductTypes.length > 0 || selectedStockStatuses.length > 0;
 
   const handleTabChange = (tab: typeof activeTab) => {
     setActiveTab(tab);
@@ -237,39 +271,68 @@ const Catalog: React.FC<CatalogProps> = ({
 
             {/* Bloc Filtres - Affiché uniquement quand une catégorie est sélectionnée */}
             {selectedCategory && (
-              <div className="animate-in slide-in-from-top-2 duration-300">
-                <div className="bg-brand-teal text-brand-white px-5 py-4 rounded-t-[5px] flex items-center justify-between">
+              <div className="animate-in slide-in-from-top-2 duration-300 space-y-3">
+                {/* Header Filtres */}
+                <div className="bg-brand-teal text-brand-white px-5 py-4 rounded-[5px] flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Filter size={18} strokeWidth={2.5} />
                     <span className="font-black text-[14px] uppercase tracking-wider">
                       Filtres
                     </span>
                   </div>
-                  {((filterBrand ? selectedProductTypes.length > 0 : selectedBrands.length > 0)) && (
+                  {hasActiveFilters && (
                     <button
-                      onClick={() => {
-                        if (filterBrand) {
-                          setSelectedProductTypes([]);
-                        } else {
-                          setSelectedBrands([]);
-                        }
-                      }}
+                      onClick={handleClearAllFilters}
                       className="text-[10px] font-bold tracking-wider opacity-80 hover:opacity-100 transition-opacity"
                     >
-                      Effacer
+                      Tout effacer
                     </button>
                   )}
                 </div>
-                <div className="bg-brand-white border-x border-b border-brand-light-gray rounded-b-[5px] overflow-hidden shadow-sm max-h-[300px] overflow-y-auto">
-                  <div className="px-5 py-3 border-b border-brand-light-gray">
-                    <span className="text-[11px] font-black text-gray-400 uppercase tracking-widest">
-                      {filterBrand ? 'Type de produit' : 'Marques'}
-                    </span>
+
+                {/* Section Marques - masquée si filterBrand est défini */}
+                {!filterBrand && availableBrands.length > 0 && (
+                  <div className="bg-brand-white border border-brand-light-gray rounded-[5px] overflow-hidden shadow-sm">
+                    <div className="px-5 py-3 border-b border-brand-light-gray bg-gray-50">
+                      <span className="text-[11px] font-black text-gray-400 uppercase tracking-widest">
+                        Marques
+                      </span>
+                    </div>
+                    <div className="max-h-[200px] overflow-y-auto">
+                      {availableBrands.map((brand, i) => (
+                        <button
+                          key={i}
+                          onClick={() => handleBrandToggle(brand)}
+                          className={`w-full flex items-center gap-3 px-5 py-3 text-[13px] transition-colors border-b border-brand-light-gray last:border-0 ${selectedBrands.includes(brand)
+                            ? 'bg-brand-teal/5 text-brand-teal'
+                            : 'text-brand-black hover:bg-gray-50'
+                            }`}
+                        >
+                          <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${selectedBrands.includes(brand)
+                            ? 'border-brand-teal bg-brand-teal'
+                            : 'border-gray-300'
+                            }`}>
+                            {selectedBrands.includes(brand) && (
+                              <CheckCircle2 size={10} className="text-white" />
+                            )}
+                          </div>
+                          <span className="font-medium">{brand}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  {filterBrand ? (
-                    // Si une marque est déjà filtrée, afficher les types de produits
-                    availableProductTypes.length > 0 ? (
-                      availableProductTypes.map((type, i) => (
+                )}
+
+                {/* Section Type de produit */}
+                {availableProductTypes.length > 0 && (
+                  <div className="bg-brand-white border border-brand-light-gray rounded-[5px] overflow-hidden shadow-sm">
+                    <div className="px-5 py-3 border-b border-brand-light-gray bg-gray-50">
+                      <span className="text-[11px] font-black text-gray-400 uppercase tracking-widest">
+                        Type de produit
+                      </span>
+                    </div>
+                    <div className="max-h-[200px] overflow-y-auto">
+                      {availableProductTypes.map((type, i) => (
                         <button
                           key={i}
                           onClick={() => handleProductTypeToggle(type)}
@@ -288,35 +351,45 @@ const Catalog: React.FC<CatalogProps> = ({
                           </div>
                           <span className="font-medium">{type}</span>
                         </button>
-                      ))
-                    ) : (
-                      <div className="px-5 py-4 text-[12px] text-gray-400">
-                        Aucun type de produit disponible
-                      </div>
-                    )
-                  ) : (
-                    // Sinon, afficher les marques
-                    availableBrands.map((brand, i) => (
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Section Disponibilité */}
+                <div className="bg-brand-white border border-brand-light-gray rounded-[5px] overflow-hidden shadow-sm">
+                  <div className="px-5 py-3 border-b border-brand-light-gray bg-gray-50">
+                    <span className="text-[11px] font-black text-gray-400 uppercase tracking-widest">
+                      Disponibilité
+                    </span>
+                  </div>
+                  <div>
+                    {[
+                      { value: 'in-stock', label: 'En stock', color: 'text-emerald-500' },
+                      { value: 'on-order', label: 'Sur commande', color: 'text-amber-500' },
+                      { value: 'not-stocked', label: 'Non stocké', color: 'text-red-500' }
+                    ].map((status, i) => (
                       <button
                         key={i}
-                        onClick={() => handleBrandToggle(brand)}
-                        className={`w-full flex items-center gap-3 px-5 py-3 text-[13px] transition-colors border-b border-brand-light-gray last:border-0 ${selectedBrands.includes(brand)
+                        onClick={() => handleStockStatusToggle(status.value)}
+                        className={`w-full flex items-center gap-3 px-5 py-3 text-[13px] transition-colors border-b border-brand-light-gray last:border-0 ${selectedStockStatuses.includes(status.value)
                           ? 'bg-brand-teal/5 text-brand-teal'
                           : 'text-brand-black hover:bg-gray-50'
                           }`}
                       >
-                        <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${selectedBrands.includes(brand)
+                        <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${selectedStockStatuses.includes(status.value)
                           ? 'border-brand-teal bg-brand-teal'
                           : 'border-gray-300'
                           }`}>
-                          {selectedBrands.includes(brand) && (
+                          {selectedStockStatuses.includes(status.value) && (
                             <CheckCircle2 size={10} className="text-white" />
                           )}
                         </div>
-                        <span className="font-medium">{brand}</span>
+                        <span className="font-medium">{status.label}</span>
+                        <span className={`ml-auto ${status.color}`}>●</span>
                       </button>
-                    ))
-                  )}
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -388,8 +461,10 @@ const Catalog: React.FC<CatalogProps> = ({
                 <div className="relative w-full h-full">
                   <img
                     src="/assets/hydac-hero.jpg"
-                    alt="Hydac"
+                    alt="Hydac - Pièces hydrauliques"
                     className="w-full h-full object-cover"
+                    width="1400"
+                    height="340"
                   />
                 </div>
               ) : filterBrand ? (
@@ -409,7 +484,7 @@ const Catalog: React.FC<CatalogProps> = ({
                 </>
               ) : (
                 <>
-                  <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=1400" alt="Hydraulic machinery" className="absolute inset-0 w-full h-full object-cover" />
+                  <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=1400" alt="Machines hydrauliques industrielles" className="absolute inset-0 w-full h-full object-cover" width="1400" height="340" loading="eager" />
                   <div className="absolute inset-0 bg-brand-blue/60 flex flex-col justify-center px-12 text-brand-white">
                     <span className="text-brand-teal font-black text-sm uppercase tracking-[0.2em] mb-2">Exclusivité Web</span>
                     <h1 className="text-3xl font-black mb-4 tracking-tight leading-none max-w-lg">
@@ -490,7 +565,7 @@ const Catalog: React.FC<CatalogProps> = ({
 
                 <span className="inline-flex items-center gap-1.5 bg-brand-blue text-white px-3 py-1.5 rounded-full text-[11px] font-bold">
                   {selectedCategory}
-                  <button onClick={handleBackToCategories} className="hover:bg-white/20 rounded-full p-0.5">
+                  <button onClick={handleBackToCategories} aria-label="Retirer le filtre catégorie" className="hover:bg-white/20 rounded-full p-1">
                     <X size={12} />
                   </button>
                 </span>
@@ -519,8 +594,20 @@ const Catalog: React.FC<CatalogProps> = ({
                   </span>
                 ))}
 
+                {selectedStockStatuses.map((status: string) => {
+                  const label = status === 'in-stock' ? 'En stock' : status === 'on-order' ? 'Sur commande' : 'Non stocké';
+                  return (
+                    <span key={status} className="inline-flex items-center gap-1.5 bg-amber-500 text-white px-3 py-1.5 rounded-full text-[11px] font-bold">
+                      {label}
+                      <button onClick={() => handleStockStatusToggle(status)} className="hover:bg-white/20 rounded-full p-0.5">
+                        <X size={12} />
+                      </button>
+                    </span>
+                  );
+                })}
+
                 <button
-                  onClick={handleBackToCategories}
+                  onClick={handleClearAllFilters}
                   className="ml-auto text-[11px] font-bold text-gray-500 hover:text-brand-red transition-colors uppercase tracking-wider"
                 >
                   Tout effacer
@@ -548,13 +635,14 @@ const Catalog: React.FC<CatalogProps> = ({
                         e.stopPropagation();
                         onToggleWishlist?.(p.id);
                       }}
-                      className={`absolute top-3 right-3 transition-colors z-20 p-1 rounded-full hover:bg-gray-100 ${isLiked ? 'text-brand-red' : 'text-brand-teal/30 hover:text-brand-teal'}`}
+                      aria-label={isLiked ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                      className={`absolute top-3 right-3 transition-colors z-20 w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 ${isLiked ? 'text-brand-red' : 'text-brand-teal/30 hover:text-brand-teal'}`}
                     >
                       <Heart size={18} className={isLiked ? 'fill-brand-red' : ''} />
                     </button>
 
                     <div className="h-40 flex items-center justify-center mb-4 p-3 border border-brand-light-gray rounded-[3px] bg-white group-hover:border-brand-teal/20 transition-colors">
-                      <img src={p.image} alt={p.name} className="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-500" />
+                      <img src={p.image} alt={p.name} className="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-500" width="140" height="140" loading="lazy" />
                     </div>
 
                     <div className="flex-1 flex flex-col items-center text-center">
